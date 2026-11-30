@@ -1,0 +1,9 @@
+{
+ "name": "MY TRIPS",
+ "short_name": "MY TRIPS",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f4f1ea",
+ "theme_color": "#c4533b",
+ "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}]
+}

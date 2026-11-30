@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MY TRIPS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MY TRIPS">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14120e" media="(prefers-color-scheme: dark)">
+<style>html,body{margin:0;height:100%;background:#f4f1ea;color:#827b6f;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+@media (prefers-color-scheme:dark){html,body{background:#14120e;color:#a49c8d}}
+#ld{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:12px;letter-spacing:.22em;font-weight:800}
+#lm{letter-spacing:0;font-weight:400;font-size:13px;margin-top:8px;text-align:center;padding:0 24px}</style>
+</head>
+<body>
+<div id="ld">MY TRIPS<div id="lm">불러오는 중…</div></div>
+<script>
+/* MY TRIPS 앱 껍데기: 앱 화면은 폰에 저장해 두고 바로 띄우고, 새 버전은 뒤에서 받아 다음에 열 때 써요. 데이터는 구글시트에서 받아와요. */
+(function(){
+var API='https://script.google.com/macros/s/AKfycbzRd8uqdz_MBcKNNJcokLLfS2ZnXhBjN8C7EcEzpgAKiIIyWR_vVepvVqYaYlcVJ6KD/exec';
+var u=new URLSearchParams(location.search),k=u.get('k')||'';
+try{if(k)localStorage.setItem('trip_key',k);else k=localStorage.getItem('trip_key')||''}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+var lm=document.getElementById('lm');
+if(!k){lm.innerHTML='여행 앱 코드를 한 번만 넣어 주세요<br><input id="kin" autocapitalize="off" autocorrect="off" style="margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid #c9c1b2;background:transparent;color:inherit;font-size:16px;width:200px;text-align:center"><br><button id="kbt" style="margin-top:10px;padding:9px 22px;border-radius:99px;border:0;background:#c4533b;color:#fff;font-size:15px">시작</button>';document.getElementById('kbt').onclick=function(){var v=document.getElementById('kin').value.trim();if(v){try{localStorage.setItem('trip_key',v)}catch(e){}location.reload()}};return}
+var call=function(fn,args){return fetch(API,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args,k:k})}).then(function(r){if(!r.ok)throw new Error('연결 오류 '+r.status);return r.json()}).then(function(j){if(!j.ok)throw new Error(j.e||'오류');return j.r})};
+var HEAD='<title>MY TRIPS</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MY TRIPS"><meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14120e" media="(prefers-color-scheme: dark)">';
+function prep(h){
+ var RUN="fetch('"+API+"',{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a,k:"+JSON.stringify(k)+"})}).then(r=>{if(!r.ok)throw new Error('연결 오류 '+r.status);return r.json()}).then(j=>j.ok?ok(j.r):no(new Error(j.e||'오류'))).catch(no)";
+ return h.replace(/const LIVE=typeof google!=='undefined'&&google\.script&&google\.script\.run;/,'const LIVE=true;')
+  .replace(/google\.script\.run\.withSuccessHandler\(ok\)\.withFailureHandler\(e=>no\(e\)\)\[fn\]\(\.\.\.a\)/,function(){return RUN})
+  .replace(/<title>[^<]*<\/title>/,function(){return HEAD});
+}
+var booted=false;
+function boot(h){booted=true;var go=function(){document.open();document.write(prep(h));document.close()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()}
+var cached=null;try{cached=localStorage.getItem('trip_app')}catch(e){}
+if(cached)boot(cached);
+call('appHtml',[]).then(function(h){
+ if(h===cached)return;
+ try{localStorage.setItem('trip_app',h)}catch(e){}
+ if(!booted)boot(h);
+}).catch(function(e){
+ if(booted)return;
+ if(/코드/.test(e&&e.message||'')){try{localStorage.removeItem('trip_key')}catch(x){}lm.textContent='코드가 맞지 않아요. 다시 열어 코드를 넣어 주세요';return}
+ lm.textContent='불러오지 못했어요 · '+(e&&e.message||'');
+});
+})();
+</script>
+</body>
+</html>
