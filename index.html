@@ -22,7 +22,7 @@
 <script>
 /* MY TRIPS 앱 껍데기: 앱 화면은 폰에 저장해 두고 바로 띄우고, 새 버전은 뒤에서 받아 다음에 열 때 써요. 데이터는 구글시트에서 받아와요. */
 (function(){
-var API='https://script.google.com/macros/s/AKfycbzRd8uqdz_MBcKNNJcokLLfS2ZnXhBjN8C7EcEzpgAKiIIyWR_vVepvVqYaYlcVJ6KD/exec';
+var API='https://script.google.com/macros/s/AKfycbxEZI_vU2xQV02JBBYIEdtwHpLE8TTvUBQze_eE2MoSRbjPIOaRMchJ7GVak6B3RTiQ/exec';
 var u=new URLSearchParams(location.search),k=u.get('k')||'';
 try{if(k)localStorage.setItem('trip_key',k);else k=localStorage.getItem('trip_key')||''}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
