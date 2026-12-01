@@ -5,5 +5,22 @@
  "display": "standalone",
  "background_color": "#f4f1ea",
  "theme_color": "#c4533b",
- "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}]
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ],
+ "start_url": "./",
+ "share_target": {
+  "action": "./",
+  "method": "GET",
+  "params": {
+   "title": "st",
+   "text": "sx",
+   "url": "su"
+  }
+ }
 }
