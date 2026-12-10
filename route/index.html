@@ -1,0 +1,311 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>여행 동선 지도</title>
+<link rel="icon" href="../icon-180.png"><link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel keepsake, calm and warm
+   IDEA a hand-painted city map from a travel journal that replays the day
+   PICTURE the watercolor city illustration, full bleed, with a small traveller walking the day's route
+   COLOUR paper cream ground, ink #2b2620, terracotta route #c4572f, olive accent, soft white cards
+   TYPE Playfair Display for city names + Noto Sans KR for everything else
+   LAYOUT phone: map fills the screen, a short paper sheet at the bottom; laptop: map right, sheet as a 380px left column */
+:root{--paper:#f6efe1;--card:#fffaf0;--ink:#2b2620;--sub:#7a6f62;--line:#e6dac3;--route:#c4572f;--acc:#2f5d8a;--chip:#efe5d1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1d1a16;--card:#27231d;--ink:#f3ecdf;--sub:#b3a794;--line:#3b342b;--chip:#332d25;--acc:#8fb6dd}}
+:root[data-theme="dark"]{--paper:#1d1a16;--card:#27231d;--ink:#f3ecdf;--sub:#b3a794;--line:#3b342b;--chip:#332d25;--acc:#8fb6dd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.45 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#map{position:relative;overflow:hidden;background:#9dc3ee;touch-action:none}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#ghost{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}#ghost img{position:absolute;left:0;top:0;transform-origin:0 0;display:block}
+#stage img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fut{fill:none;stroke:#fffaf0;stroke-width:5;stroke-linecap:round;stroke-dasharray:1 9;opacity:.9;vector-effect:non-scaling-stroke}
+.fut2{fill:none;stroke:var(--route);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1 9;opacity:.45;vector-effect:non-scaling-stroke}
+.done{fill:none;stroke:#fffaf0;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.85;vector-effect:non-scaling-stroke}
+.done2{fill:none;stroke:var(--route);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 6;vector-effect:non-scaling-stroke}
+#ov{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fffaf0;border:2px solid var(--route);color:var(--route);font:800 11.5px/20px "Noto Sans KR",sans-serif;text-align:center;box-shadow:0 1px 3px rgba(60,40,20,.3);transition:opacity .4s,background .3s}
+.pin.f{opacity:.55;border-color:#9b8f80;color:#7a6f62}
+.pin.v{background:var(--route);color:#fff}
+.pin.cur{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:17px;line-height:30px;background:#fffaf0;border-width:2.5px;animation:bump .6s ease-out}
+@keyframes bump{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.tag{position:absolute;transform:translate(-50%,calc(-100% - 22px));background:#fffaf0;color:#2b2620;border:1px solid #dccab0;border-radius:10px;padding:4px 9px;font:700 13px "Noto Sans KR",sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(60,40,20,.2);transition:opacity .3s}
+.tag small{display:block;font-weight:400;font-size:11px;color:#7a6f62;line-height:1.2}
+#tok{position:absolute;left:0;top:0;width:40px;height:40px;margin:-36px 0 0 -20px;filter:drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 2px 2px rgba(40,25,10,.35))}
+
+.pcap{position:absolute;left:0;top:0;transform:translateX(-50%);font:800 16px 'Noto Sans KR',sans-serif;color:#2b2620;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
+.lmk{position:absolute;left:0;top:0;pointer-events:none;transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center;transition:opacity .3s;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff) drop-shadow(0 1px 2px rgba(60,40,20,.28))}
+.lmk svg{display:block;overflow:visible}.lmk span{font:700 10.5px 'Noto Sans KR',sans-serif;color:#5b4a3a;margin-top:1px;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}.lmk.nocap span{display:none}
+#tok svg{width:100%;height:100%;transition:none}
+#tok[data-m=plane]{width:44px;height:44px;margin:-22px 0 0 -22px}
+.pin.home{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:16px;line-height:26px;border-color:var(--acc);background:#fff}
+#tok.flip svg{transform:scaleX(-1)}
+#hd{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 26px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(250,248,244,.96) 45%,rgba(250,248,244,0));pointer-events:none;color:#2b2620}
+#hd h1{margin:0;font:700 32px/1.05 "Playfair Display","Noto Sans KR",serif;letter-spacing:-.01em}
+#hd .d{font-size:13px;font-weight:700;color:#6b5f51;margin-top:3px}
+#edge{position:absolute;padding:4px 9px;border-radius:12px;background:rgba(43,38,32,.82);color:#fff;font:700 12px "Noto Sans KR",sans-serif;white-space:nowrap;transform:translate(-50%,-50%);transition:opacity .3s}
+#sheet{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(60,40,20,.12);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 6px) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px;border-radius:18px 18px 0 0;margin-top:-18px;position:relative;z-index:2}
+#chips{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
+#chips::-webkit-scrollbar{display:none}
+#chips button{scroll-snap-align:start;flex:0 0 auto;border:0;border-radius:11px;background:var(--chip);color:var(--ink);font:700 12px/1.1 "Noto Sans KR",sans-serif;padding:4px 9px;min-height:36px;cursor:pointer}
+#chips button small{display:block;font-weight:400;font-size:10.5px;color:var(--sub)}
+#chips button[aria-pressed="true"]{background:var(--acc);color:#fff}
+#chips button[aria-pressed="true"] small{color:rgba(255,255,255,.8)}
+#now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 10px;align-items:center;min-height:48px}
+#now .ic{grid-row:1/3;width:40px;height:40px;border-radius:12px;background:var(--chip);display:grid;place-items:center;font-size:22px}
+#now .t{font-size:12px;font-weight:700;color:var(--route)}
+#now .n{font-size:16.5px;font-weight:900;line-height:1.25;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#now .s{grid-column:2;font-size:12.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-1px}
+#prog{display:flex;gap:3px}
+#prog button{flex:1;height:14px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center}
+#prog i{display:block;width:100%;height:5px;border-radius:3px;background:var(--line)}
+#prog .dn i{background:var(--route);opacity:.45}#prog .on i{background:var(--route);height:7px}
+#ctl{display:flex;gap:6px;align-items:center}
+#ctl button{min-height:36px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 13px "Noto Sans KR",sans-serif;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+#ctl #play{background:var(--acc);border-color:var(--acc);color:#fff;padding:0 18px}
+#ctl .sp{margin-left:auto}
+#ctl svg{width:14px;height:14px;fill:currentColor}
+#attr{position:absolute;right:6px;bottom:24px;font-size:10px;color:#6b6257;background:rgba(255,255,255,.7);padding:1px 5px;border-radius:4px;pointer-events:none}
+#now{position:relative}#gm{position:absolute;right:0;top:50%;transform:translateY(-50%);font:700 12px 'Noto Sans KR',sans-serif;color:var(--acc);text-decoration:none;border:1.5px solid var(--line);border-radius:14px;padding:5px 9px;background:var(--card)}#now .n,#now .s{padding-right:84px}
+@media(min-width:900px){#attr{bottom:8px}
+ #app{grid-template-columns:380px minmax(0,1fr);grid-template-rows:1fr}
+ #map{grid-column:2;grid-row:1}
+ #sheet{grid-column:1;grid-row:1;margin:0;border-radius:0;border-top:0;border-right:1px solid var(--line);justify-content:flex-start;padding-top:24px}
+ #chips{flex-wrap:wrap;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){.pin.cur{animation:none}}
+</style>
+
+<div id="app">
+ <div id="map">
+  <div id="ghost" aria-hidden="true"></div><div id="stage"><img id="bg" alt=""><svg id="rt" viewBox="0 0 1024 1536" preserveAspectRatio="none"></svg></div>
+  <div id="ov"><div id="tok"><svg viewBox="5 0.5 22 31"><use id="tku" href="#i-walker"/></svg></div></div>
+  <div id="attr">© OpenStreetMap · OpenFreeMap</div><div id="hd"><h1 id="city">London</h1><div class="d" id="dd"></div></div>
+ </div>
+ <section id="sheet">
+  <div id="chips" role="toolbar" aria-label="날짜"></div>
+  <div id="now"><div class="ic" id="nic">🗺️</div><div class="t" id="nt"></div><div class="n" id="nn"></div><div class="s" id="ns"></div><a id="gm" href="#" target="_blank" rel="noopener" hidden>구글 지도</a></div>
+  <div id="prog"></div>
+  <div id="ctl">
+   <button id="prev" type="button" aria-label="이전 날"><svg viewBox="0 0 16 16"><path d="M10 2 4 8l6 6V2z"/></svg></button>
+   <button id="play" type="button"><svg viewBox="0 0 16 16" id="pli"><path d="M4 2v12l10-6z"/></svg><span id="plt">재생</span></button>
+   <button id="next" type="button" aria-label="다음 날"><svg viewBox="0 0 16 16"><path d="M6 2l6 6-6 6V2z"/></svg></button>
+   <button id="all" type="button">전체 이어보기</button>
+   <button id="spd" class="sp" type="button">1×</button>
+  </div>
+ </section>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-walker" viewBox="5 0.5 22 31"><g stroke-linecap="round" stroke-linejoin="round"><path d="M16.3 18l3 5 .5 5.5" stroke="#2c3e5c" stroke-width="3.2" fill="none"/><path d="M15.6 11l-3 4.2" stroke="#e7b48f" stroke-width="2.4" fill="none"/><rect x="9.6" y="11" width="5" height="8" rx="2" fill="#e0703f"/><path d="M13 10.5c0-1.4 1.2-2.5 2.8-2.5h.8c1.6 0 2.9 1.2 2.9 2.8v7.2h-6.5z" fill="#2f7fbf"/><path d="M16.3 18v5l-3 5.5" stroke="#3a5378" stroke-width="3.2" fill="none"/><path d="M15.8 11l3.4 4 2.6-1" stroke="#f2c29c" stroke-width="2.4" fill="none"/><circle cx="16.4" cy="5.2" r="3.3" fill="#f6cba5"/><path d="M13.1 5c.2-2.3 1.8-3.6 3.6-3.5 1.6.1 2.8 1.1 3 2.6-1.5.4-3.5.3-4.8-.6-.4.8-1 1.3-1.8 1.5z" fill="#4a3426"/><ellipse cx="16" cy="30" rx="6" ry="1.2" fill="#000" opacity=".15"/></g></symbol>
+<symbol id="i-walker2" viewBox="5 0.5 22 31"><g stroke-linecap="round" stroke-linejoin="round"><path d="M16.3 18l-2 5-3 4.8" stroke="#2c3e5c" stroke-width="3.2" fill="none"/><path d="M15.8 11l2.6 4.3 2.4 1" stroke="#e7b48f" stroke-width="2.4" fill="none"/><rect x="9.6" y="11" width="5" height="8" rx="2" fill="#e0703f"/><path d="M13 10.5c0-1.4 1.2-2.5 2.8-2.5h.8c1.6 0 2.9 1.2 2.9 2.8v7.2h-6.5z" fill="#2f7fbf"/><path d="M16.3 18l2 5.2 2.6 4.8" stroke="#3a5378" stroke-width="3.2" fill="none"/><path d="M15.6 11l-2.6 4.6" stroke="#f2c29c" stroke-width="2.4" fill="none"/><circle cx="16.4" cy="5.2" r="3.3" fill="#f6cba5"/><path d="M13.1 5c.2-2.3 1.8-3.6 3.6-3.5 1.6.1 2.8 1.1 3 2.6-1.5.4-3.5.3-4.8-.6-.4.8-1 1.3-1.8 1.5z" fill="#4a3426"/><ellipse cx="16" cy="30" rx="6" ry="1.2" fill="#000" opacity=".15"/></g></symbol>
+<symbol id="i-car" viewBox="0 0 32 32"><path d="M3 22v-7l4-6h16l6 6v7z" fill="#56697a"/><path d="M8 10h6v5H5zM16 10h6l4 5H16z" fill="#cfe7f5"/><circle cx="9" cy="23" r="3.2" fill="#13283a"/><circle cx="23" cy="23" r="3.2" fill="#13283a"/></symbol>
+<symbol id="i-bus" viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="22" rx="4" fill="#2e9e6a"/><rect x="8" y="7" width="16" height="9" rx="1.5" fill="#cfe7f5"/><circle cx="10" cy="21" r="1.8" fill="#fff"/><circle cx="22" cy="21" r="1.8" fill="#fff"/><rect x="7" y="26" width="4" height="3" fill="#13283a"/><rect x="21" y="26" width="4" height="3" fill="#13283a"/></symbol>
+<symbol id="i-train" viewBox="0 0 32 32"><rect x="7" y="3" width="18" height="22" rx="5" fill="#c0392b"/><rect x="10" y="7" width="12" height="7" rx="2" fill="#cfe7f5"/><circle cx="11.5" cy="19" r="1.8" fill="#fff"/><circle cx="20.5" cy="19" r="1.8" fill="#fff"/><path d="M9 25l-3 4h3l2-3h10l2 3h3l-3-4z" fill="#56697a"/></symbol>
+<symbol id="i-metro" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="21" rx="6" fill="#1d4fa0"/><rect x="9" y="8" width="14" height="7" rx="2" fill="#cfe7f5"/><circle cx="11" cy="20" r="1.8" fill="#fff"/><circle cx="21" cy="20" r="1.8" fill="#fff"/><path d="M8 25l-3 4h3l2-3h12l2 3h3l-3-4z" fill="#56697a"/></symbol>
+<symbol id="i-plane" viewBox="0 0 32 32"><path d="M16 2c1.5 0 2 2 2 4v6l11 7v3l-11-3v6l3 3v2l-5-1-5 1v-2l3-3v-6L3 22v-3l11-7V6c0-2 .5-4 2-4z" fill="#1d4fa0"/></symbol>
+<symbol id="i-bigben" viewBox="0 0 24 48"><g stroke="#13283a" stroke-width="1.2" stroke-linejoin="round"><rect x="6" y="14" width="12" height="34" fill="#d9b56a"/><rect x="4.5" y="10" width="15" height="8" fill="#e8c77d"/><circle cx="12" cy="14" r="4.5" fill="#fffbea"/><path d="M12 14V11.5M12 14l2 1" fill="none"/><path d="M5 10 12 1l7 9z" fill="#2c5e4a"/><g fill="#8a6a30" stroke="none"><rect x="8" y="22" width="2" height="5"/><rect x="14" y="22" width="2" height="5"/><rect x="8" y="32" width="2" height="5"/><rect x="14" y="32" width="2" height="5"/></g></g></symbol>
+<symbol id="i-eye" viewBox="0 0 40 40"><g stroke="#13283a" stroke-width="1.2"><circle cx="20" cy="17" r="15" fill="none" stroke-width="2.4"/><g stroke-width=".8"><path d="M20 2v30M5 17h30M9.4 6.4l21.2 21.2M30.6 6.4 9.4 27.6"/></g><g fill="#7fc3e8"><circle cx="20" cy="2" r="2"/><circle cx="35" cy="17" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="30.6" cy="6.4" r="2"/><circle cx="9.4" cy="6.4" r="2"/><circle cx="30.6" cy="27.6" r="2"/><circle cx="9.4" cy="27.6" r="2"/></g><path d="M20 17 13 38h14z" fill="#d2552f"/><circle cx="20" cy="17" r="2.5" fill="#f4b532"/></g></symbol>
+<symbol id="i-dome" viewBox="0 0 40 40"><g stroke="#13283a" stroke-width="1.2" stroke-linejoin="round"><rect x="4" y="26" width="32" height="13" fill="#e9e2d0"/><rect x="11" y="20" width="18" height="7" fill="#d8cfb8"/><path d="M11 20a9 10 0 0 1 18 0z" fill="#9fb4c2"/><rect x="18.5" y="5" width="3" height="6" fill="#f4b532"/><path d="M20 1v4" stroke-width="1.6"/><g fill="#13283a" stroke="none"><rect x="8" y="29" width="2" height="7"/><rect x="13" y="29" width="2" height="7"/><rect x="25" y="29" width="2" height="7"/><rect x="30" y="29" width="2" height="7"/></g><path d="M17 39v-6a3 3 0 0 1 6 0v6z" fill="#6b3b22"/></g></symbol>
+<symbol id="i-palace" viewBox="0 0 32 32"><path d="M4 28V13h3v-2h2v2h3v-2h2v2h4v-2h2v2h3v-2h2v2h3v15z" fill="#d99a5b"/><path d="M11 13V6h2V4h2v2h2V4h2v2h2v7z" fill="#c4813f"/><path d="M13 28v-6a3 3 0 0 1 6 0v6z" fill="#5b3420"/><rect x="7" y="17" width="3" height="4" rx="1.5" fill="#1d4fa0"/><rect x="22" y="17" width="3" height="4" rx="1.5" fill="#1d4fa0"/></symbol>
+<symbol id="i-towerbridge" viewBox="0 0 48 40"><g stroke="#13283a" stroke-width="1.2" stroke-linejoin="round"><rect x="0" y="33" width="48" height="7" fill="#5fa8c8"/><path d="M0 26h48v4H0z" fill="#9fb4c2"/><path d="M8 34V10h9v24zM31 34V10h9v24z" fill="#d9c7a3"/><path d="M8 10l4.5-8 4.5 8zM31 10l4.5-8 4.5 8z" fill="#1d4fa0"/><rect x="17" y="13" width="14" height="3" fill="#4f8fd0"/><path d="M17 26l7-5 7 5" fill="none" stroke="#4f8fd0" stroke-width="2"/><rect x="10.5" y="16" width="4" height="6" rx="2" fill="#13283a"/><rect x="33.5" y="16" width="4" height="6" rx="2" fill="#13283a"/></g></symbol>
+<symbol id="i-giralda" viewBox="0 0 24 48"><g stroke="#13283a" stroke-width="1.2" stroke-linejoin="round"><rect x="5" y="16" width="14" height="32" fill="#e8a56a"/><rect x="7" y="7" width="10" height="10" fill="#f3d48a"/><rect x="9" y="2" width="6" height="6" fill="#e8b85c"/><path d="M12 2V0" /><g fill="#b5532d" stroke="none"><rect x="8" y="20" width="2.5" height="6" rx="1.2"/><rect x="13.5" y="20" width="2.5" height="6" rx="1.2"/><rect x="8" y="31" width="2.5" height="6" rx="1.2"/><rect x="13.5" y="31" width="2.5" height="6" rx="1.2"/></g><rect x="9.5" y="10" width="5" height="4" fill="#1d4fa0"/></g></symbol>
+<symbol id="i-plazaesp" viewBox="0 0 48 36"><g stroke="#13283a" stroke-width="1.2" stroke-linejoin="round"><path d="M2 34Q24 6 46 34z" fill="#5fa8c8"/><path d="M2 30Q24 0 46 30v4Q24 6 2 34z" fill="#d2552f"/><rect x="1" y="10" width="6" height="24" fill="#e8a56a"/><rect x="41" y="10" width="6" height="24" fill="#e8a56a"/><path d="M1 10l3-6 3 6zM41 10l3-6 3 6z" fill="#2c5e4a"/></g></symbol>
+<symbol id="i-parasol" viewBox="0 0 48 32"><g stroke="#13283a" stroke-width="1.2" stroke-linejoin="round"><path d="M2 12q5-8 11 0 5-8 11 0 5-8 11 0 5-8 11 0v5H2z" fill="#f6e3b0"/><g fill="#e3c98a"><rect x="5" y="17" width="5" height="15"/><rect x="21.5" y="17" width="5" height="15"/><rect x="38" y="17" width="5" height="15"/></g><path d="M8 7l1 3M19 7l1 3M30 7l1 3M41 7l1 3" stroke-width=".8"/></g></symbol>
+<symbol id="i-tower" viewBox="0 0 32 32"><path d="M8 28V12h16v16z" fill="#e8b85c"/><path d="M11 12V6h10v6z" fill="#f3d48a"/><path d="M13 6V2h6v4z" fill="#e8b85c"/><path d="M8 12h16v2H8zM11 6h10v1.5H11z" fill="#b5532d"/><path d="M14 28v-5a2 2 0 0 1 4 0v5z" fill="#6b3b22"/><rect x="11" y="16" width="2" height="3" fill="#6b3b22"/><rect x="19" y="16" width="2" height="3" fill="#6b3b22"/></symbol>
+<symbol id="i-alcazar" viewBox="0 0 80 52"><g stroke="#5a4636" stroke-width=".9" stroke-linejoin="round"><path d="M2 50V22h4v-3h3v3h4v-3h3v3h4v-3h3v3h4v-3h3v3h4v-3h3v3h4v-3h3v3h4v-3h3v3h4v-3h3v3h4v-3h3v3h2v28z" fill="#e4bf86"/><path d="M28 50V12h3V9h3v3h4V9h3v3h4V9h3v3h3v38z" fill="#dcae6e"/><g fill="#7d5a3d" stroke="none"><path d="M6 50v-9a3.5 3.5 0 0 1 7 0v9zM16 50v-9a3.5 3.5 0 0 1 7 0v9zM56 50v-9a3.5 3.5 0 0 1 7 0v9zM66 50v-9a3.5 3.5 0 0 1 7 0v9z"/><path d="M33 50V35a5 5 0 0 1 10 0v15z"/></g><g fill="#2f8580" stroke="none"><rect x="32" y="18" width="3" height="6" rx="1.5"/><rect x="41" y="18" width="3" height="6" rx="1.5"/></g></g></symbol>
+<symbol id="i-mosque" viewBox="0 0 32 32"><rect x="4" y="12" width="24" height="16" fill="#f4e4c1"/><g fill="#c0392b"><path d="M5 28v-9a3.5 3.5 0 0 1 7 0v9h-1.5v-9a2 2 0 0 0-4 0v9z"/><path d="M12.5 28v-9a3.5 3.5 0 0 1 7 0v9H18v-9a2 2 0 0 0-4 0v9z"/><path d="M20 28v-9a3.5 3.5 0 0 1 7 0v9h-1.5v-9a2 2 0 0 0-4 0v9z"/></g><rect x="4" y="10" width="24" height="3" fill="#b5532d"/><rect x="13" y="3" width="6" height="8" fill="#e8b85c"/><path d="M13 3l3-2 3 2z" fill="#b5532d"/></symbol>
+<symbol id="i-bridge" viewBox="0 0 32 32"><rect x="2" y="22" width="28" height="8" fill="#2f8fc4"/><path d="M2 12h28v5a4 4 0 0 0-4 4v3h-2v-3a4 4 0 0 0-8 0v3h-2v-3a4 4 0 0 0-8 0v3H4v-3a2 2 0 0 0-2-2z" fill="#d9a066"/><rect x="2" y="10" width="28" height="2.5" fill="#b07a45"/></symbol>
+<symbol id="i-alhambra" viewBox="0 0 56 34"><g stroke="#13283a" stroke-width="1.2" stroke-linejoin="round"><path d="M0 34q14-12 28-10t28 10z" fill="#7cb85e"/><path d="M4 28V16h4v-2h2v2h4v-2h2v2h4v12z" fill="#d97f4f"/><path d="M20 26V12h3v-2h2v2h3v-2h2v2h3v14z" fill="#e08b59"/><path d="M33 24V6h3V4h2v2h3V4h2v2h3v18z" fill="#c86f42"/><g fill="#5b3420" stroke="none"><rect x="9" y="20" width="2" height="4"/><rect x="25" y="17" width="2" height="4"/><rect x="38" y="11" width="2" height="4"/><rect x="38" y="17" width="2" height="4"/></g></g></symbol>
+<symbol id="i-cathedral" viewBox="0 0 32 32"><path d="M6 28V14l3-5 3 5v14zM20 28V14l3-5 3 5v14z" fill="#e8b85c"/><path d="M6 14l3-7 3 7zM20 14l3-7 3 7z" fill="#b5532d"/><rect x="11" y="15" width="10" height="13" fill="#f3d48a"/><path d="M11 15l5-5 5 5z" fill="#b5532d"/><circle cx="16" cy="18.5" r="2.3" fill="#1d4fa0"/><path d="M14 28v-4a2 2 0 0 1 4 0v4z" fill="#6b3b22"/></symbol>
+<symbol id="i-view" viewBox="0 0 32 32"><circle cx="16" cy="18" r="8" fill="#f28c38"/><path d="M2 20l8-8 6 6 4-3 10 9v6H2z" fill="#7a5aa6"/><rect x="2" y="25" width="28" height="3" fill="#4a3a7a"/></symbol>
+<symbol id="i-lighthouse" viewBox="0 0 24 44"><g stroke="#13283a" stroke-width="1.2" stroke-linejoin="round"><path d="M7 44 9 14h6l2 30z" fill="#fff"/><path d="M8.2 30h7.6l.5 7H7.7z" fill="#d2552f"/><rect x="8" y="8" width="8" height="6" fill="#f4b532"/><path d="M7 8 12 2l5 6z" fill="#d2552f"/></g></symbol>
+<symbol id="i-inn" viewBox="0 0 52 48"><g stroke="#5a4636" stroke-width=".9" stroke-linejoin="round"><rect x="5" y="12" width="42" height="34" fill="#d9a184"/><path d="M3 12h46l-4-7H7z" fill="#7a6a5c"/><g fill="#f5e6c8"><rect x="10" y="17" width="7" height="8"/><rect x="22.5" y="17" width="7" height="8"/><rect x="35" y="17" width="7" height="8"/><rect x="10" y="29" width="7" height="8"/><rect x="35" y="29" width="7" height="8"/></g><rect x="22" y="31" width="8" height="15" fill="#3e4f66"/><rect x="5" y="25.5" width="42" height="2.5" fill="#6d4a6e"/></g></symbol>
+</defs></svg>
+
+<script>
+(function(){
+const CITY={andal:"On the way",lhr_hmr:"London",hmr_ltn:"London",svq:"Sevilla",agp:"Málaga",lhr_gd:"London",asia:"On the way",europe:"On the way",london:"London",sevilla:"Sevilla",cordoba:"Córdoba",granada:"Granada",malaga:"Málaga"};
+const XF={lhr_hmr:"런던 히스로 → 해머스미스",hmr_ltn:"해머스미스 → 루턴 공항",svq:"세비야 공항 → 숙소",agp:"말라가 → 공항",lhr_gd:"히스로 → 러셀 스퀘어"};
+const KO={andal:"이동",lhr_hmr:"런던",hmr_ltn:"런던",svq:"세비야",agp:"말라가",lhr_gd:"런던",asia:"이동",europe:"이동",london:"런던",sevilla:"세비야",cordoba:"코르도바",granada:"그라나다",malaga:"말라가"};
+const MAPS={"sevilla": [1217, 1150], "london": [2213, 1150], "cordoba": [900, 1150], "granada": [1166, 1150], "malaga": [1177, 1150], "europe": [1227, 1362], "asia": [928, 504], "lhr_hmr": [1300, 1750], "hmr_ltn": [1100, 1800], "svq": [1100, 1500], "agp": [1100, 1500], "lhr_gd": [1100, 1500], "andal": [900, 1150]};
+const GEO={"sevilla": [15, 4054129.98, 3253204.62], "london": [14, 2094260.65, 1394139.23], "cordoba": [15, 4082402.22, 3238624.66], "granada": [15, 4109928.2, 3259367.92], "malaga": [15, 4090750.91, 3272749.28], "europe": [6, 7419.33, 5201.43], "asia": [3, 904.36, 479.25], "lhr_hmr": [12, 522650.76, 347925.5], "hmr_ltn": [11, 261163.12, 173025.22], "svq": [13, 1013413.56, 812577.7], "agp": [13, 1022035.34, 817728.89], "lhr_gd": [11, 261152.49, 173610.15], "andal": [8, 31435.02, 24875.56]};
+const LMK={"london": [["빅벤", 51.5007, -0.1246, "bigben", 20, 40], ["런던아이", 51.5033, -0.1196, "eye", 34, 34], ["세인트폴 대성당", 51.5138, -0.0984, "dome", 34, 34], ["버킹엄 궁전", 51.5014, -0.1419, "palace", 30, 30], ["타워브리지", 51.5055, -0.0754, "towerbridge", 44, 37], ["굿이너프 칼리지", 51.5251, -0.1137, "inn", 34, 31]], "sevilla": [["히랄다", 37.3861, -5.9926, "giralda", 20, 40], ["스페인 광장", 37.3772, -5.9869, "plazaesp", 44, 33], ["메트로폴 파라솔", 37.3933, -5.9917, "parasol", 42, 28], ["황금의 탑", 37.3824, -5.9964, "tower", 28, 28], ["알카사르", 37.3831, -5.9903, "alcazar", 48, 31]], "cordoba": [["메스키타", 37.8789, -4.7794, "mosque", 34, 34], ["로마교", 37.8763, -4.7774, "bridge", 32, 32], ["알카사르", 37.8767, -4.7826, "palace", 30, 30]], "granada": [["알함브라", 37.1761, -3.5881, "alhambra", 56, 34], ["대성당", 37.1764, -3.5995, "cathedral", 30, 30], ["산 니콜라스 전망대", 37.181, -3.5927, "view", 28, 28]], "malaga": [["대성당", 36.7202, -4.4194, "cathedral", 32, 32], ["알카사바", 36.721, -4.4155, "palace", 30, 30], ["히브랄파로 성", 36.7236, -4.4106, "tower", 28, 28], ["라 파롤라 등대", 36.715, -4.412, "lighthouse", 20, 37]]};const LMVB={"bigben": "0 0 24 48", "eye": "0 0 40 40", "dome": "0 0 40 40", "palace": "0 0 32 32", "towerbridge": "0 0 48 40", "giralda": "0 0 24 48", "plazaesp": "0 0 48 36", "parasol": "0 0 48 32", "tower": "0 0 32 32", "alcazar": "0 0 80 52", "mosque": "0 0 32 32", "bridge": "0 0 32 32", "alhambra": "0 0 56 34", "cathedral": "0 0 32 32", "view": "0 0 32 32", "lighthouse": "0 0 24 44", "inn": "0 0 52 48"};
+const DAYS=[["2026-12-29", [["asia", null, [["10:40", "", "인천공항 출발", "대한항공 KE907 · 약 14시간 30분", "plane", 839.0, 314.6, "🛫", 0, [37.4602, 126.4407]], ["16:30", "", "런던 히스로 도착", "시차 -9h", "plane", 117.1, 202.1, "🛬", 0, [51.47, -0.4543]]], "", 0], ["lhr_hmr", null, [["16:30", "", "히스로 공항", "우버 대형 밴 · 짐 많음", "car", 314.0, 927.7, "✈️", 0, [51.47, -0.4543]], ["18:00", "18:45", "프리미어 인 해머스미스", "체크인 · 5박", "car", 986.3, 822.5, "🏨", 0, [51.4925, -0.2235]]], "", 0], ["london", [287.4, 852.8], [["19:30", "20:30", "어니스트 버거", "숙소 앞에서 간단히 저녁", "walk", 267.6, 841.5, "🍔", 0, [51.4931, -0.2252]]], "프리미어 인 해머스미스", 0]]], ["2026-12-30", [["london", [287.4, 852.8], [["10:00", "11:00", "러브스페이스 짐 픽업", "업체가 숙소로 와서 큰 짐을 가져가요", "walk", 289.7, 850.9, "🧳", 0, [51.4926, -0.2233]], ["12:30", "14:30", "자연사박물관", "사우스켄싱턴 · 무료 · 공룡관", "metro", 836.1, 774.2, "🦕", 0, [51.4967, -0.1764]], ["14:45", "17:00", "하이드파크 · V&A", "공원 산책, V&A는 선택", "walk", 910.7, 618.8, "🌳", 0, [51.505, -0.17]], ["18:00", "19:30", "디슘 켄싱턴", "봄베이 카페 스타일 저녁", "walk", 648.6, 697.4, "🍛", 0, [51.5008, -0.1925]]], "프리미어 인 해머스미스", 0]]], ["2026-12-31", [["london", [287.4, 852.8], [["11:00", "15:00", "사우스뱅크 · 테이트 모던", "강변 산책, 낮에만", "metro", 1733.3, 570.2, "🖼️", 0, [51.5076, -0.0994]], ["19:30", "00:15", "해머스미스 강변 펍", "저녁 + 새해 카운트다운", "metro", 200.0, 899.5, "🎆", 0, [51.49, -0.231]]], "프리미어 인 해머스미스", 0]]], ["2027-01-01", [["london", [287.4, 852.8], [["13:00", "16:30", "새해 퍼레이드", "피카딜리 → 의회 광장 · 무료", "metro", 1370.9, 590.7, "🎺", 0, [51.5065, -0.1305]], ["17:30", "19:00", "차이나타운", "퍼레이드 끝나고 저녁", "walk", 1365.1, 500.9, "🥟", 0, [51.5113, -0.131]]], "프리미어 인 해머스미스", 0]]], ["2027-01-02", [["london", [287.4, 852.8], [["10:00", "13:30", "포토벨로 마켓", "노팅힐 · 토요일 장", "metro", 502.9, 427.9, "🛍️", 0, [51.5152, -0.205]], ["18:30", "20:00", "웨스트필드 런던", "짐 싸는 날 · 식당가", "metro", 313.0, 577.6, "🛒", 0, [51.5072, -0.2213]]], "프리미어 인 해머스미스", 0]]], ["2027-01-03", [["hmr_ltn", null, [["06:30", "", "프리미어 인 해머스미스", "체크아웃 · 우버로 출발", "car", 655.4, 1348.8, "🏨", 0, [51.4925, -0.2235]], ["07:45", "", "런던 루턴 공항", "체크인 · 짐 부치기", "car", 444.5, 451.0, "✈️", 0, [51.8747, -0.3683]]], "", 0], ["europe", null, [["10:15", "", "런던 루턴 공항 출발", "위즈에어 W9 5365 · 약 2시간 50분", "plane", 755.9, 219.7, "🛫", 0, [51.8747, -0.3683]], ["14:05", "", "세비야 공항 도착", "시차 +1h", "plane", 504.5, 1151.8, "🛬", 0, [37.418, -5.8931]]], "", 0], ["svq", null, [["14:05", "", "세비야 공항", "택시 약 20분", "car", 832.6, 639.5, "✈️", 0, [37.418, -5.8931]], ["15:30", "16:30", "Calle Abades 아파트", "체크인 · 6박", "car", 267.0, 861.0, "🏨", 0, [37.3878, -5.9902]]], "", 0], ["sevilla", [592.2, 550.0], [["19:30", "21:00", "숙소 근처 타파스 바", "첫 저녁", "walk", 559.6, 535.4, "🍷", 0, [37.3883, -5.9916]]], "Calle Abades 아파트", 0]]], ["2027-01-04", [["sevilla", [592.2, 550.0], [["09:30", "13:00", "알카사르 · 산타크루스", "궁전과 정원, 골목 산책", "walk", 589.9, 687.9, "🏰", 0, [37.3831, -5.9903]], ["13:30", "15:00", "엘 린콘시요", "1670년 창업 타파스 바", "walk", 648.2, 379.9, "🍽️", 0, [37.3936, -5.9878]], ["17:00", "19:00", "트리아나 산책", "이사벨 2세 다리 건너 강변", "walk", 280.0, 626.3, "🌉", 0, [37.3852, -6.0036]], ["21:00", "22:30", "보데가 산타 크루스", "서서 먹는 타파스", "walk", 564.3, 585.2, "🍷", 0, [37.3866, -5.9914]]], "Calle Abades 아파트", 0]]], ["2027-01-05", [["sevilla", [592.2, 550.0], [["10:30", "12:30", "카사 데 필라토스", "구시가 산책", "walk", 708.8, 494.3, "🏛️", 0, [37.3897, -5.9852]], ["13:00", "14:30", "보데기타 로메로", "프링가 샌드위치", "walk", 450.1, 576.4, "🥪", 0, [37.3869, -5.9963]], ["16:00", "17:30", "동방박사 퍼레이드", "메넨데스 펠라요 거리", "walk", 708.8, 643.9, "👑", 0, [37.3846, -5.9852]], ["19:30", "20:45", "바르 알팔파", "퍼레이드 뒤 타파스", "walk", 613.2, 438.6, "🍷", 0, [37.3916, -5.9893]]], "Calle Abades 아파트", 0]]], ["2027-01-06", [["sevilla", [592.2, 550.0], [["11:00", "14:00", "스페인 광장", "마리아 루이사 공원 · 공휴일", "walk", 669.1, 860.9, "⛲", 0, [37.3772, -5.9869]], ["14:30", "16:00", "벤달라 브라세리아", "숯불구이 · 파에야", "walk", 585.3, 743.6, "🥘", 0, [37.3812, -5.9905]], ["17:00", "18:30", "황금의 탑", "강변 일몰 산책", "walk", 447.8, 708.4, "🌅", 0, [37.3824, -5.9964]], ["21:00", "22:30", "바르 라스 테레사스", "산타크루스 옛날 바", "walk", 608.6, 629.2, "🍷", 0, [37.3851, -5.9895]]], "Calle Abades 아파트", 0]]], ["2027-01-07", [["sevilla", [592.2, 550.0], [["11:00", "13:00", "대성당 · 히랄다", "탑 위에서 시내 전망", "walk", 527.0, 608.7, "⛪", 0, [37.3858, -5.993]], ["13:30", "15:00", "에슬라바", "유명 타파스 바", "walk", 459.4, 289.0, "🍽️", 0, [37.3967, -5.9959]], ["17:30", "19:00", "메트로폴 파라솔", "일몰 전망대", "walk", 557.3, 388.7, "🌇", 0, [37.3933, -5.9917]], ["20:00", "21:30", "카사 모랄레스", "오래된 와인 보데가", "walk", 494.4, 555.9, "🍷", 0, [37.3876, -5.9944]]], "Calle Abades 아파트", 0]]], ["2027-01-08", [["sevilla", [592.2, 550.0], [["08:15", "", "세비야 산타 후스타역", "택시 약 10분", "car", 937.1, 429.8, "🚉", 0, [37.3919, -5.9754]]], "Calle Abades 아파트", 0], ["andal", null, [["08:30", "", "세비야 산타 후스타역", "기차 약 1시간 40분", "train", 245.2, 543.5, "🚉", 0, [37.3919, -5.9754]], ["10:10", "19:00", "카디스", "대서양 구시가·해변 · 점심 프레이두리아 라스 플로레스", "train", 187.4, 739.9, "🌊", 0, [36.5297, -6.2926]]], "", 0], ["andal", null, [["19:00", "", "카디스", "세비야로 돌아오는 기차", "train", 187.4, 739.9, "🚉", 0, [36.5297, -6.2926]], ["20:45", "", "세비야 산타 후스타역 도착", "", "train", 245.2, 543.5, "🚉", 0, [37.3919, -5.9754]]], "", 0], ["sevilla", [937.1, 429.8], [["21:00", "22:30", "숙소 근처 저녁", "카디스 다녀온 날", "car", 559.6, 535.4, "🍽️", 0, [37.3883, -5.9916]]], "산타 후스타역", 0]]], ["2027-01-09", [["sevilla", [592.2, 550.0], [["10:00", "", "세비야 산타 후스타역", "체크아웃 · 택시로 역까지", "car", 937.1, 429.8, "🚉", 0, [37.3919, -5.9754]]], "Calle Abades 아파트", 0], ["andal", null, [["10:30", "", "세비야 산타 후스타역", "고속열차 약 45분", "train", 245.2, 543.5, "🚉", 0, [37.3919, -5.9754]], ["11:30", "", "코르도바역 도착", "", "train", 461.1, 429.3, "🚉", 0, [37.8886, -4.7893]]], "", 0], ["cordoba", null, [["11:30", "", "코르도바역 도착", "세비야에서 고속열차 45분", "train", 303.0, 393.5, "🚆", 0, [37.8886, -4.7893]], ["12:30", "13:00", "숙소", "짐 맡기기", "car", 543.0, 588.4, "🏨", 0, [37.882, -4.779]], ["13:30", "15:00", "타베르나 살리나스", "살모레호", "walk", 596.6, 517.5, "🍽️", 0, [37.8844, -4.7767]], ["16:30", "19:30", "유대인 지구 → 로마교", "꽃 골목 지나 해 질 녘 다리", "walk", 580.3, 756.6, "🌉", 0, [37.8763, -4.7774]], ["20:30", "22:00", "보데가스 메스키타", "코르도바 전통 요리", "walk", 557.0, 665.1, "🍷", 0, [37.8794, -4.7784]]], "", 0]]], ["2027-01-10", [["cordoba", [543.0, 588.4], [["08:30", "10:30", "메스키타", "아침 일찍 입장", "walk", 533.7, 679.9, "🕌", 0, [37.8789, -4.7794]], ["12:30", "13:30", "알카사르 정원", "레예스 크리스티아노스", "walk", 459.1, 744.8, "🌿", 0, [37.8767, -4.7826]], ["14:00", "15:30", "엘 추라스코", "점심", "walk", 477.8, 641.5, "🍽️", 0, [37.8802, -4.7818]], ["20:30", "22:00", "카사 페페 데 라 후데리아", "저녁", "walk", 515.0, 644.5, "🍷", 0, [37.8801, -4.7802]]], "코르도바 숙소", 0]]], ["2027-01-11", [["cordoba", [543.0, 588.4], [["10:00", "", "코르도바역", "체크아웃 · 택시로 역까지", "car", 303.0, 393.5, "🚉", 0, [37.8886, -4.7893]]], "코르도바 숙소", 0], ["andal", null, [["10:30", "", "코르도바역", "직행열차 약 1시간 35분", "train", 461.1, 429.3, "🚉", 0, [37.8886, -4.7893]], ["12:05", "", "그라나다역 도착", "", "train", 676.0, 591.0, "🚉", 0, [37.184, -3.609]]], "", 0], ["granada", null, [["12:05", "", "그라나다역 도착", "코르도바에서 직행열차 1시간 35분", "train", 280.0, 355.5, "🚆", 0, [37.184, -3.609]], ["13:00", "13:30", "숙소", "짐 맡기기", "car", 524.7, 633.3, "🏨", 0, [37.1745, -3.5985]], ["14:00", "15:30", "보데가스 카스타녜다", "타파스", "walk", 541.0, 569.0, "🍷", 0, [37.1767, -3.5978]], ["16:30", "18:30", "산 니콜라스 전망대", "알바이신 골목 올라 일몰", "walk", 662.1, 440.3, "🌄", 0, [37.1811, -3.5926]], ["20:30", "22:00", "타베르나 라 타나", "와인바 · 무료 타파스", "walk", 582.9, 662.6, "🍷", 0, [37.1735, -3.596]]], "", 0]]], ["2027-01-12", [["granada", [524.7, 633.3], [["08:30", "14:00", "알함브라", "나스르 궁전 10:00 입장", "walk", 769.3, 560.2, "🏰", 0, [37.177, -3.588]], ["14:30", "16:00", "로스 디아만테스", "해산물 튀김", "walk", 564.3, 583.6, "🦑", 0, [37.1762, -3.5968]], ["18:00", "19:30", "누에바 광장", "저녁 산책", "walk", 606.2, 595.3, "🚶", 0, [37.1758, -3.595]], ["20:30", "22:00", "바르 아빌라", "큼직한 무료 타파스", "walk", 513.0, 794.2, "🍷", 0, [37.169, -3.599]]], "그라나다 숙소", 0]]], ["2027-01-13", [["granada", [524.7, 633.3], [["10:30", "13:00", "대성당 · 왕실 예배당", "가톨릭 왕 부부의 무덤", "walk", 501.4, 577.8, "⛪", 0, [37.1764, -3.5995]], ["14:00", "15:30", "타파스 바", "음료 시키면 타파스가 나와요", "walk", 508.4, 609.9, "🍽️", 0, [37.1753, -3.5992]], ["16:00", "18:00", "칼데레리아 거리", "찻집 골목", "walk", 548.0, 542.7, "🫖", 0, [37.1776, -3.5975]], ["20:30", "22:00", "바르 포에", "무료 타파스", "walk", 443.1, 633.3, "🍷", 0, [37.1745, -3.602]]], "그라나다 숙소", 0]]], ["2027-01-14", [["granada", [524.7, 633.3], [["11:00", "16:00", "사크로몬테 동굴 마을", "자유일 산책", "walk", 885.8, 443.2, "🏘️", 0, [37.181, -3.583]], ["19:30", "21:30", "미라도르 데 모라이마", "알함브라가 보이는 저녁", "walk", 680.8, 472.5, "🌙", 0, [37.18, -3.5918]]], "그라나다 숙소", 0]]], ["2027-01-15", [["granada", [524.7, 633.3], [["11:55", "", "그라나다역", "체크아웃 · 택시로 역까지", "car", 280.0, 355.5, "🚉", 0, [37.184, -3.609]]], "그라나다 숙소", 0], ["andal", null, [["12:25", "", "그라나다역", "Avant 약 1시간 30분", "train", 676.0, 591.0, "🚉", 0, [37.184, -3.609]], ["13:55", "", "말라가역 도착", "", "train", 526.2, 698.6, "🚉", 0, [36.7116, -4.432]]], "", 0], ["malaga", null, [["13:55", "", "말라가역 도착", "그라나다에서 Avant 1시간 30분", "train", 280.0, 747.9, "🚆", 0, [36.7116, -4.432]], ["14:30", "15:00", "숙소", "짐 맡기기", "car", 524.7, 460.1, "🏨", 0, [36.7215, -4.4215]], ["15:30", "18:00", "구시가 · 대성당", "산책", "walk", 573.6, 497.9, "⛪", 0, [36.7202, -4.4194]], ["20:30", "22:00", "안티구아 카사 데 과르디아", "오래된 와인바", "walk", 478.1, 538.6, "🍷", 0, [36.7188, -4.4235]]], "", 0]]], ["2027-01-16", [["malaga", [524.7, 460.1], [["10:00", "14:00", "히브랄파로 → 알카사바", "위에서부터 내려오기", "walk", 774.0, 404.9, "🏰", 0, [36.7234, -4.4108]], ["14:30", "16:00", "엘 피핌피", "점심", "walk", 634.2, 454.3, "🍽️", 0, [36.7217, -4.4168]], ["17:30", "19:00", "무엘레 우노", "항구 일몰 산책", "walk", 699.4, 576.4, "🌅", 0, [36.7175, -4.414]], ["20:30", "22:00", "엘 메손 데 세르반테스", "타파스", "walk", 606.2, 416.5, "🍷", 0, [36.723, -4.418]]], "말라가 숙소", 0]]], ["2027-01-17", [["malaga", [524.7, 460.1], [["10:00", "13:00", "피카소 미술관", "", "walk", 594.6, 457.2, "🎨", 0, [36.7216, -4.4185]], ["13:30", "15:00", "구시가 타파스 바", "현장에서 골라요", "walk", 536.3, 480.5, "🍽️", 0, [36.7208, -4.421]], ["17:00", "18:30", "말라게타 해변", "일몰 산책", "walk", 897.5, 547.4, "🏖️", 0, [36.7185, -4.4055]], ["20:30", "22:00", "카사 롤라", "타파스", "walk", 559.6, 431.1, "🍷", 0, [36.7225, -4.42]]], "말라가 숙소", 0]]], ["2027-01-18", [["malaga", [524.7, 460.1], [["10:30", "12:30", "아타라사나스 시장", "", "walk", 447.8, 553.2, "🧺", 0, [36.7183, -4.4248]], ["13:30", "17:30", "엘 팔로", "엘 틴테로 해산물 + 해변 산책", "bus", 2120.8, 474.7, "🦐", 1, [36.721, -4.353]], ["20:30", "22:00", "라 트랑카", "활기찬 타파스 바", "bus", 548.0, 402.0, "🍷", 0, [36.7235, -4.4205]]], "말라가 숙소", 0]]], ["2027-01-19", [["malaga", [524.7, 460.1], [["08:15", "", "말라가 버스터미널", "숙소에서 걸어서", "walk", 242.7, 742.1, "🚌", 0, [36.7118, -4.4336]]], "말라가 숙소", 0], ["andal", null, [["08:30", "", "말라가 버스터미널", "버스 당일치기", "bus", 525.9, 698.6, "🚌", 0, [36.7118, -4.4336]], ["10:15", "17:00", "론다", "푸엔테 누에보 · 점심 보데가 산 프란시스코", "bus", 392.6, 692.1, "🌉", 0, [36.7406, -5.1655]]], "", 0], ["andal", null, [["17:00", "", "론다", "말라가로 돌아오는 버스", "bus", 392.6, 692.1, "🚌", 0, [36.7406, -5.1655]], ["18:45", "", "말라가 버스터미널 도착", "", "bus", 525.9, 698.6, "🚌", 0, [36.7118, -4.4336]]], "", 0], ["malaga", [242.7, 742.1], [["20:30", "22:00", "숙소 근처 저녁", "론다 다녀온 날", "walk", 508.4, 468.9, "🍽️", 0, [36.7212, -4.4222]]], "버스터미널", 0]]], ["2027-01-20", [["malaga", [524.7, 460.1], [["08:45", "", "말라가 버스터미널", "숙소에서 걸어서", "walk", 242.7, 742.1, "🚌", 0, [36.7118, -4.4336]]], "말라가 숙소", 0], ["andal", null, [["09:00", "", "말라가 버스터미널", "버스 당일치기", "bus", 525.9, 698.6, "🚌", 0, [36.7118, -4.4336]], ["10:00", "16:00", "네르하", "유럽의 발코니 · 점심 아요(부리아나 해변 파에야)", "bus", 627.2, 691.1, "🌊", 0, [36.745, -3.877]]], "", 0], ["andal", null, [["16:00", "", "네르하", "말라가로 돌아오는 버스", "bus", 627.2, 691.1, "🚌", 0, [36.745, -3.877]], ["17:00", "", "말라가 버스터미널 도착", "", "bus", 525.9, 698.6, "🚌", 0, [36.7118, -4.4336]]], "", 0], ["malaga", [242.7, 742.1], [["20:30", "22:00", "로스 멜리소스", "스페인 마지막 밤 해산물", "walk", 524.7, 532.8, "🦐", 0, [36.719, -4.4215]]], "버스터미널", 0]]], ["2027-01-21", [["malaga", [524.7, 460.1], [["08:00", "08:45", "카사 아란다", "추로스 아침", "walk", 466.4, 518.3, "🥐", 0, [36.7195, -4.424]]], "말라가 숙소", 0], ["agp", null, [["08:45", "", "카사 아란다", "근처 센트로 알라메다역에서 C1 기차", "train", 769.0, 588.0, "🥐", 0, [36.7195, -4.424]], ["09:50", "", "말라가 공항", "체크인 · 짐 부치기", "train", 331.5, 912.0, "✈️", 0, [36.6749, -4.4991]]], "", 0], ["europe", null, [["11:50", "", "말라가 공항 출발", "영국항공 BA423 · 약 3시간", "plane", 567.9, 1194.2, "🛫", 0, [36.6749, -4.4991]], ["13:55", "", "런던 히스로 T5 도착", "시차 -1h", "plane", 750.4, 249.2, "🛬", 0, [51.4723, -0.4889]]], "", 0], ["lhr_gd", null, [["13:55", "", "히스로 T5", "피카딜리선 → 러셀 스퀘어 약 1시간", "metro", 279.5, 811.1, "✈️", 0, [51.4723, -0.4889]], ["14:45", "16:30", "더 굿이너프 호텔", "체크인 · 2박", "metro", 820.1, 688.5, "🏨", 0, [51.5247, -0.1177]]], "", 0], ["london", [1520.0, 250.0], [["19:45", "21:00", "더 램", "오래된 펍 저녁", "walk", 1510.7, 283.7, "🍺", 0, [51.5229, -0.1185]]], "더 굿이너프 호텔", 0]]], ["2027-01-22", [["london", [1520.0, 250.0], [["10:00", "17:00", "입주 준비", "은행 · 통신 · 장보기", "walk", 1487.4, 328.6, "🛒", 0, [51.5205, -0.1205]], ["18:30", "20:00", "브런즈윅 센터", "식당가 저녁", "walk", 1452.5, 263.1, "🍽️", 0, [51.524, -0.1235]]], "더 굿이너프 호텔", 0]]], ["2027-01-23", [["london", [1520.0, 250.0], [["11:00", "15:00", "호텔 체크아웃", "짐 맡기기 · 점심", "walk", 1520.0, 250.0, "🧳", 0, [51.5247, -0.1177]], ["15:00", "16:00", "굿이너프 칼리지 입주", "열쇠 15:00", "walk", 1536.4, 257.5, "🔑", 0, [51.5243, -0.1163]], ["16:00", "17:00", "러브스페이스 박스 받기", "4개 배송", "walk", 1531.7, 255.6, "📦", 0, [51.5244, -0.1167]]], "더 굿이너프 호텔", 0]]]];
+let W=1024,H=1536;
+const IMG={};
+// 미리 받기: 파일만 받아 두고(디코드 안 함) 메모리를 아낌
+function imgFor(c){if(!IMG[c]){const im=new Image();im.src="img/"+c+".webp";IMG[c]=im}return IMG[c]}
+// 화면에 쓸 그림은 매번 새로 만들어 확실히 그려지게 함
+function freshImg(c){const im=new Image();im.decoding="async";im._ok=false;im._c=c;const go=()=>{im.src="img/"+c+".webp"+(im._retry?"?r="+im._retry:"")};
+ im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(()=>im._ok=true,()=>im._ok=true)};
+ im.onerror=()=>{if((im._retry||0)<2){im._retry=(im._retry||0)+1;setTimeout(go,700)}else im._ok=true};go();return im}
+// 휴대폰 메모리를 아끼려고 오늘·다음 날 지도만 불러 두고 나머지는 놓아 줌
+function preloadAll(){keepFor(di)}
+function keepFor(d){const need=new Set();[d,d+1].forEach(k=>{const x=DAYS[k];if(x)x[1].forEach(s=>need.add(s[0]))});
+ for(const c of Object.keys(IMG)){if(!need.has(c))delete IMG[c]}
+ need.forEach(imgFor)}const WD="일월화수목금토";
+const $=id=>document.getElementById(id);
+const map=$("map"),stage=$("stage");let bg=$("bg");const rt=$("rt"),ov=$("ov"),tok=$("tok"),tku=$("tku");
+const MODEKO={plane:"비행기",walk:"도보",metro:"지하철",bus:"버스",car:"차량",train:"기차"};
+const dl=d=>{const[y,m,dd]=d.split("-").map(Number);const w=WD[new Date(Date.UTC(y,m-1,dd)).getUTCDay()];return{md:m+"/"+dd,w}};
+const P=(x,y)=>[x*W,y*H];
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const off=p=>p[0]<0||p[0]>W||p[1]<0||p[1]>H;
+const gmap=ll=>`https://www.google.com/maps/search/?api=1&query=${ll[0]},${ll[1]}`;
+
+// 곡선 경로: 시작·경유·끝을 지나는 부드러운 선
+function curve(pts,bend,cap=70){
+ if(pts.length===2){const[a,b]=pts,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,k=Math.min(L*.12,cap)*bend;pts=[a,[(a[0]+b[0])/2-dy/L*k,(a[1]+b[1])/2+dx/L*k],b]}
+ const out=[],n=pts.length;
+ for(let i=0;i<n-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(n-1,i+2)];
+  for(let t=0;t<1;t+=1/24){const t2=t*t,t3=t2*t;out.push([0,1].map(j=>.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}}
+ out.push(pts[n-1]);const len=[0];for(let i=1;i<out.length;i++)len.push(len[i-1]+Math.hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]));
+ return{pts:out,len,L:len[len.length-1]}}
+const at=(c,f)=>{const d=f*c.L;let i=1;while(i<c.len.length-1&&c.len[i]<d)i++;const s=c.len[i]-c.len[i-1]||1,u=(d-c.len[i-1])/s;const a=c.pts[i-1],b=c.pts[i];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,b[0]-a[0],b[1]-a[1]]};
+const dstr=(c,f)=>{const n=f>=1?c.pts.length:Math.max(1,Math.floor(c.pts.length*f));let s="M"+c.pts.slice(0,n).map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");if(f<1){const q=at(c,f);s+="L"+q[0].toFixed(1)+" "+q[1].toFixed(1)}return s};
+
+// 장면 만들기
+const edgeP=p=>{const cx=W/2,cy=H/2,dx=p[0]-cx,dy=p[1]-cy,k=Math.min(Math.abs((W/2+60)/(dx||1e-9)),Math.abs((H/2+60)/(dy||1e-9)));return[cx+dx*k,cy+dy*k]};
+function build(d){const day=DAYS.find(x=>x[0]===d);return day[1].map(([city,home,evs,hname,hfar])=>{
+ [W,H]=MAPS[city];const st=[];const hp=home?(hfar||off(home)?edgeP(home):home):null;let prev=hp;
+ evs.forEach((e,i)=>{let p=[e[5],e[6]];const far=e[8]||off(p);if(far)p=edgeP(p);
+  let c=null;if(prev&&Math.hypot(p[0]-prev[0],p[1]-prev[1])>6)c=e[4]==="plane"?curve([prev,p],1.6,1e9):curve([prev,p],i%2?-1:1);
+  st.push({t:e[0],e:e[1],n:e[2],s:e[3],m:e[4],p,ic:e[7],c,off:far,ll:e[9]});prev=p});
+ return{city,st,W,H,home:hp,hname,hfar:!!(home&&(hfar||off(home))),over:city==="europe"||city==="asia"||city==="andal"||city in XF,xf:city in XF}})}
+
+// 카메라
+let cam={x:W/2,y:H/2,z:1},camT={x:W/2,y:H/2,z:1},S=1;
+function view(){const w=map.clientWidth,h=map.clientHeight;const ov=scenes[si]&&scenes[si].over&&!scenes[si].xf;return{w,h,base:1,min:ov?Math.min(w/W,h/H):Math.max(w/W,(h+95)/H)}}
+function clampCam(c,v){c.z=Math.max(c.z,v.min);const s=v.base*c.z,hw=v.w/2/s,hh=v.h/2/s;c.x=hw*2>W?W/2:cl(c.x,hw,W-hw);c.y=hh*2>H?H/2:cl(c.y,hh-95/s,H-hh+25/s);return c}
+function scr(p){const v=view(),s=v.base*cam.z;return[v.w/2+(p[0]-cam.x)*s,v.h/2+(p[1]-cam.y)*s]}
+function applyCam(){const v=view(),s=v.base*cam.z;stage.style.transform=`translate(${v.w/2-cam.x*s}px,${v.h/2-cam.y*s}px) scale(${s})`}
+
+// 재생 상태
+const DATES=DAYS.map(x=>x[0]);
+let pcaps=[],lmEls=[],homeEl=null,di=0,scenes=[],si=0,step=0,phase="idle",t0=0,dur=0,playing=false,spd=1,chain=false,ptok=null,pins=[],tagEl=null,edgeEl=null;
+const NS="http://www.w3.org/2000/svg";
+function svgEl(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
+function clearOv(){pcaps.forEach(x=>x&&x.remove());pcaps=[];lmEls.forEach(x=>x.el.remove());lmEls=[];if(homeEl){homeEl.remove();homeEl=null}pins.forEach(p=>p.remove());pins=[];if(tagEl){tagEl.remove();tagEl=null}if(edgeEl){edgeEl.remove();edgeEl=null}}
+function loadScene(k,instant){si=k;step=0;const sc=scenes[si];
+ [W,H]=[sc.W,sc.H];stage.style.width=W+'px';stage.style.height=H+'px';rt.setAttribute('viewBox',`0 0 ${W} ${H}`);if(!(bg._c===sc.city&&bg.isConnected)){const im=freshImg(sc.city);im.id="bg";im.alt="";stage.replaceChild(im,bg);bg=im;bg._t=performance.now()}
+ $("city").textContent=CITY[sc.city];const L=dl(DATES[di]);$("dd").textContent=`${L.md} (${L.w}) · ${sc.xf?XF[sc.city]:sc.over?({plane:"비행기 이동",bus:"버스 이동"}[sc.st[0].m]||"기차 이동"):KO[sc.city]}`;
+ rt.textContent="";clearOv();
+ sc.st.forEach((x,i)=>{if(x.c){const d=dstr(x.c,1);rt.appendChild(svgEl("path",{d,class:"fut"}));rt.appendChild(svgEl("path",{d,class:"fut2"}))}});
+ sc.paths=sc.st.map(x=>{if(!x.c)return null;const a=svgEl("path",{class:"done",d:""}),b=svgEl("path",{class:"done2",d:""});rt.appendChild(a);rt.appendChild(b);return[a,b]});
+ sc.st.forEach((x,i)=>{if(x.off)return;const el=document.createElement("div");el.className="pin f";el.textContent=i+1;ov.insertBefore(el,tok);pins[i]=el;
+  if(sc.city==='andal'){const nm=["세비야","코르도바","그라나다","말라가","카디스","론다","네르하"].find(c=>x.n.includes(c));if(nm){const cp=document.createElement('div');cp.className='pcap';cp.textContent=nm;ov.insertBefore(cp,tok);pcaps[i]=cp}}});
+ pins=pins.filter(Boolean).length?pins:[];
+ // 전체가 보이게 잠깐 보여준 뒤 따라가기
+ (LMK[sc.city]||[]).forEach(([n,la,lo,sym,w,h])=>{const[z,X0,Y0]=GEO[sc.city],S=256*2**z,t=Math.sin(la*Math.PI/180);const p=[(lo+180)/360*S-X0,(.5-Math.log((1+t)/(1-t))/(4*Math.PI))*S-Y0];if(off(p))return;
+  const el=document.createElement('div');el.className='lmk';el.innerHTML=`<svg width="${w}" height="${h}" viewBox="${LMVB[sym]}"><use href="#i-${sym}"/></svg><span></span>`;el.lastChild.textContent=n;ov.insertBefore(el,ov.firstChild);lmEls.push({el,p})});
+ if(sc.home&&!sc.hfar){homeEl=document.createElement('div');homeEl.className='pin home';homeEl.textContent='🏨';ov.insertBefore(homeEl,tok)}
+ const all=sc.st.filter(x=>!x.off).map(x=>x.p).concat(sc.home&&!sc.hfar?[sc.home]:[]);
+ fitTo(all.length?all:sc.st.map(x=>x.p),instant,sc.over);if(sc.city==="asia"){const p0=sc.st[0].p;camT={x:p0[0],y:p0[1]+40,z:1.15};clampCam(camT,view());if(instant)cam={...camT}}
+ map.style.background=sc.city==="asia"||sc.city==="europe"?"#9dc3ee":"#f2efe9";
+ const first=sc.st[0];const sp=first.c?first.c.pts[0]:first.p;ptok=[...sp];setTokMode(first.m);
+ progUI();showNow(-1);showStart()}
+function showStart(){const sc=scenes[si];if(tagEl){tagEl.remove();tagEl=null}if(edgeEl){edgeEl.remove();edgeEl=null}
+ if(sc.home&&sc.hname){if(sc.hfar){edgeEl=document.createElement('div');edgeEl.id='edge';edgeEl.textContent=sc.hname;edgeEl._p=[cl(sc.home[0],60,W-60),cl(sc.home[1],60,H-60)];ov.appendChild(edgeEl)}else{tagEl=document.createElement('div');tagEl.className='tag';tagEl.innerHTML='<small>출발</small>';tagEl.appendChild(document.createTextNode(sc.hname));tagEl._p=sc.home;ov.appendChild(tagEl)}}}
+// 위쪽 제목(T)·아래쪽 시트와 겹치는 부분(B)·양옆(S)을 비워 두고 맞추기
+function fitTo(pts,instant,over){const v=view();const xs=pts.map(p=>cl(p[0],0,W)),ys=pts.map(p=>cl(p[1],0,H));
+ const T=over?120:135,B=over?110:80,S=over?(scenes[si]&&scenes[si].city==='andal'?95:40):46,sx=Math.max(...xs)-Math.min(...xs),sy=Math.max(...ys)-Math.min(...ys);
+ const z=cl(Math.min((v.w-2*S)/Math.max(sx,1),(v.h-T-B)/Math.max(sy,1)),v.min,over?2.2:1.1);
+ camT={x:(Math.max(...xs)+Math.min(...xs))/2,y:(Math.max(...ys)+Math.min(...ys))/2-(T-B)/2/z,z};clampCam(camT,v);if(instant)cam={...camT}}
+function setTokMode(m){const id=m==="walk"?"walker":m;tku.setAttribute("href","#i-"+id);tok.dataset.m=m;
+ const svg=tok.querySelector("svg");svg.style.transform='';svg.setAttribute("viewBox",m==="walk"?"5 0.5 22 31":"0 0 32 32")}
+function showNow(i){const sc=scenes[si];const x=sc.st[i];
+ if(!x){$("gm").hidden=true;const L=dl(DATES[di]);const f0=sc.st[0];
+  if(sc.over){$("nic").textContent={plane:"✈️",train:"🚆",metro:"🚇",car:"🚕",bus:"🚌"}[sc.st[1].m]||"🧭";$("nt").textContent=`${L.md} (${L.w}) · ${f0.t} 출발`;$("nn").textContent=`${sc.st[0].n} → ${sc.st[1].n.replace(' 도착','')}`;$("ns").textContent=f0.s||"";return}
+  if(sc.home&&sc.hname){$("nic").textContent=sc.hfar?(f0.m==="train"?"🚉":"✈️"):"🏨";$("nt").textContent=`${L.md} (${L.w}) · ${sc.hfar?"도착":"출발"}`;$("nn").textContent=sc.hname;$("ns").textContent=`오늘 ${sc.st.length}곳 · ${KO[sc.city]}`;return}
+  $("nic").textContent="🗺️";$("nt").textContent=`${L.md} (${L.w})`;$("nn").textContent=`${KO[sc.city]}의 하루`;$("ns").textContent=`${sc.st.length}곳 · 재생을 눌러 따라가 보세요`;return}
+ $("nic").textContent=x.ic;$("nt").textContent=x.t+(x.e?"–"+x.e:"");const g=$("gm");g.hidden=false;g.href=gmap(x.ll);$("nn").textContent=x.n;$("ns").textContent=x.s||""}
+function showMove(i){const x=scenes[si].st[i];$("nic").textContent=x.ic;$("nt").textContent=`${x.t} 도착 예정 · ${MODEKO[x.m]||"이동"}으로 이동 중`;$("nn").textContent=x.n;$("ns").textContent=x.s||""}
+function progUI(){const sc=scenes[si];$("prog").innerHTML=sc.st.map((x,i)=>`<button type="button" aria-label="${i+1}번째 장소" class="${i<step?"dn":i===step&&phase!=="idle"?"on":""}" data-i="${i}"><i></i></button>`).join("")}
+function setPin(i,cls){const el=pins[i];if(el){el.className="pin "+cls;if(cls==="cur"){el.textContent=scenes[si].st[i].ic}else el.textContent=i+1}}
+function placeTag(i){if(tagEl){tagEl.remove();tagEl=null}if(edgeEl){edgeEl.remove();edgeEl=null}const x=scenes[si].st[i];
+ if(x.off){edgeEl=document.createElement("div");edgeEl.id="edge";edgeEl.textContent=(x.p[0]<0?"← ":x.p[0]>W?"→ ":"")+x.n;edgeEl._p=[cl(x.p[0],60,W-60),cl(x.p[1],60,H-60)];ov.appendChild(edgeEl);return}
+ tagEl=document.createElement("div");tagEl.className="tag";tagEl.innerHTML=`<small></small>`;tagEl.firstChild.textContent=x.t;tagEl.appendChild(document.createTextNode(x.n));tagEl._p=x.p;ov.appendChild(tagEl)}
+
+function startStep(){const sc=scenes[si],x=sc.st[step];
+ if(step>0)setPin(step-1,"v");
+ if(x.c){phase="move";dur=cl(x.c.L/150,1.4,x.m==="plane"?6:4.2)*1000;setTokMode(x.m);showMove(step);
+  if(tagEl){tagEl.remove();tagEl=null}if(edgeEl){edgeEl.remove();edgeEl=null}}
+ else{phase="stay";dur=2600;arrive()}
+ t0=performance.now();progUI()}
+function arrive(){const x=scenes[si].st[step];ptok=[...x.p];setPin(step,"cur");placeTag(step);showNow(step);phase="stay";dur=x.off?1800:2600;t0=performance.now();
+ if(x.off||scenes[si].over){camT={...camT}}else{camT={x:x.p[0],y:x.p[1]+60,z:1.05};clampCam(camT,view())}}
+// 같은 지도가 이어지는 느낌: 앞 장면 지도를 남겨 두고, 새 지도를 같은 위치·같은 축척에서 겹쳐 띄운 뒤 확대
+const geoTo=(a,b,p)=>{const[za,xa,ya]=GEO[a],[zb,xb,yb]=GEO[b],f=2**(zb-za);return[(p[0]+xa)*f-xb,(p[1]+ya)*f-yb]};
+let ghost=null;
+function clearGhost(){if(ghost){ghost.el.remove();ghost.el.removeAttribute('src');ghost=null}stage.style.opacity=1}
+function morphTo(k){const A=scenes[si],B=scenes[k];clearGhost();
+ if(A.city===B.city){loadScene(k);phase="pause";dur=1300;t0=performance.now();return}
+ const g=bg;g.style.width=A.W+'px';g.style.height=A.H+'px';$("ghost").appendChild(g);
+ bg=document.createElement('img');stage.insertBefore(bg,rt);
+ const camA={...cam};loadScene(k);
+ const f=2**(GEO[B.city][0]-GEO[A.city][0]);
+ cam={x:camT.x,y:camT.y,z:camT.z*.55};ghost={el:g,a:A.city,b:B.city,t0:performance.now(),f};stage.style.opacity=0;
+ phase="pause";dur=1900;t0=performance.now()}
+function finishScene(){if(step<scenes[si].st.length)setPin(step,"v");
+ if(si<scenes.length-1){morphTo(si+1);return}
+ phase="idle";const all=scenes[si].st.map(x=>x.p);fitTo(all);if(tagEl){tagEl.remove();tagEl=null}if(edgeEl){edgeEl.remove();edgeEl=null}
+ showDone();if(chain&&di<DATES.length-1){setTimeout(()=>{if(playing&&chain)goDay(di+1,true)},1600)}else setPlay(false)}
+function showDone(){const sc=scenes[si],L=dl(DATES[di]);$("gm").hidden=true;$("nic").textContent="✨";$("nt").textContent=`${L.md} (${L.w}) 끝`;$("nn").textContent=`${sc.st.length}곳을 다녀왔어요`;$("ns").textContent=di<DATES.length-1?"다음 날로 넘어가려면 ▶":"여행 끝 · 입주 완료!";progUI()}
+
+let last=performance.now();
+function frame(now){if(bg&&bg._c&&!bg._ok&&bg._t&&now-bg._t>4000&&!bg._w){bg._w=1;const im=freshImg(bg._c);im.id='bg';im.alt='';im._w=1;im._t=now;stage.replaceChild(im,bg);bg=im}
+const dt=Math.min(64,now-last);last=now;
+ if(playing&&phase!=="idle"){const el=(now-t0)*spd,f=cl(el/dur,0,1);const sc=scenes[si],x=sc.st[step];
+  if(phase==="move"){const e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;const q=at(x.c,e);ptok=[q[0],q[1]];if(x.m==="plane"){tok.classList.remove("flip");tok.querySelector("svg").style.transform=`rotate(${Math.atan2(q[3],q[2])*180/Math.PI+90}deg)`}else tok.classList.toggle("flip",q[2]<0);
+   const pp=sc.paths[step];if(pp){const d=dstr(x.c,e);pp[0].setAttribute("d",d);pp[1].setAttribute("d",d)}
+   if(x.m==="walk"){const ph=Math.floor(el/260)%2;tku.setAttribute("href",ph?"#i-walker2":"#i-walker")}
+   const v=view();if(sc.city==="asia"){camT={x:ptok[0],y:ptok[1]+40,z:1.15};clampCam(camT,v)}else if(!sc.over){camT={x:ptok[0],y:ptok[1]+60,z:x.m==='walk'?Math.max(.95,camT.z):cl(camT.z,.55,.8)};clampCam(camT,v)}
+   if(f>=1)arrive()}
+  else if(phase==="stay"){if(f>=1){step++;if(step>=sc.st.length)finishScene();else startStep()}}
+  else if(phase==="pause"){if(!bg._ok){t0=now}else if(f>=1){phase="go";step=0;startStep()}}}
+ const k=1-Math.pow(ghost?.04:.0025,dt/1000);cam.x+=(camT.x-cam.x)*k;cam.y+=(camT.y-cam.y)*k;cam.z=Math.exp(Math.log(cam.z)+(Math.log(camT.z)-Math.log(cam.z))*k);
+ if(ghost){const v=view(),[za,xa,ya]=GEO[ghost.a],[zb,xb,yb]=GEO[ghost.b],f=2**(zb-za),gs=cam.z*f;
+  ghost.el.style.transform=`translate(${v.w/2+(xa*f-xb-cam.x)*cam.z}px,${v.h/2+(ya*f-yb-cam.y)*cam.z}px) scale(${gs})`;
+  if(!bg._ok)ghost.t0=now;const el=now-ghost.t0;stage.style.opacity=cl(el/350,0,1);ghost.el.style.opacity=1-cl((el-150)/(ghost.f>16?350:700),0,1);
+  if(el>1000)clearGhost()}
+ else clampCam(cam,view());applyCam();
+ if(ptok){const s=scr(ptok);tok.style.transform=`translate(${s[0]}px,${s[1]}px)`;tok.style.opacity=off(ptok)?0:1}
+ if(lmEls.length){const cur=scenes[si].st[Math.min(step,scenes[si].st.length-1)],cs=cur&&phase==="stay"?scr(cur.p):null,zz=cl(cam.z,.6,1.2);
+  for(const L of lmEls){const s=scr(L.p);L.el.style.left=s[0]+'px';L.el.style.top=s[1]+'px';L.el.style.transform=`translate(-50%,-100%) scale(${zz})`;
+   const near=cs&&Math.hypot(s[0]-cs[0],s[1]-cs[1])<70;L.el.style.opacity=near?.3:.95;L.el.classList.toggle('nocap',cam.z<.7)}}
+ if(homeEl&&scenes[si]){const s=scr(scenes[si].home);homeEl.style.left=s[0]+'px';homeEl.style.top=s[1]+'px'}
+ scenes[si]&&scenes[si].st.forEach((x,i)=>{const cp=pcaps[i];if(cp){const s=scr(x.p);cp.style.left=s[0]+'px';cp.style.top=(s[1]+20)+'px'}const el=pins[i];if(el){const s=scr(x.p);el.style.left=s[0]+'px';el.style.top=s[1]+'px'}});
+ if(tagEl){const s=scr(tagEl._p),v=view(),tw=tagEl.offsetWidth/2+8;tagEl.style.left=cl(s[0],tw,v.w-tw)+'px';tagEl.style.top=cl(s[1],110+tagEl.offsetHeight+22,v.h)+'px'}
+ if(edgeEl){const s=scr(edgeEl._p),v=view();edgeEl.style.left=cl(s[0],70,v.w-70)+"px";edgeEl.style.top=cl(s[1],110,v.h-40)+"px"}
+ requestAnimationFrame(frame)}
+
+function setPlay(on){playing=on;$("plt").textContent=on?"멈춤":"재생";$("pli").innerHTML=on?'<path d="M3 2h4v12H3zM9 2h4v12H9z"/>':'<path d="M4 2v12l10-6z"/>'}
+function goDay(i,autoplay){clearGhost();di=cl(i,0,DATES.length-1);keepFor(di);scenes=build(DATES[di]);loadScene(0,!autoplay&&false);phase="idle";
+ document.querySelectorAll("#chips button").forEach((b,k)=>{b.setAttribute("aria-pressed",k===di);if(k===di)b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
+ try{history.replaceState(null,"","#d"+DATES[di].replace(/-/g,""))}catch(_){}
+ if(autoplay){setPlay(true);phase="pause";dur=1300;t0=performance.now()}else setPlay(false)}
+function playPause(){if(playing){setPlay(false);return}
+ if(phase==="idle"){if(step>=scenes[si].st.length||step>0){scenes=build(DATES[di]);loadScene(0)}setPlay(true);phase="pause";dur=900;t0=performance.now()}
+ else{t0=performance.now()-(performance.now()-t0);setPlay(true)}}
+let pauseAt=0;
+$("play").onclick=()=>{if(playing){pauseAt=performance.now();setPlay(false)}else{if(phase!=="idle"&&pauseAt){t0+=performance.now()-pauseAt;pauseAt=0;setPlay(true)}else playPause()}};
+$("prev").onclick=()=>{chain=false;$("all").setAttribute("aria-pressed",false);goDay(di-1,true)};
+$("next").onclick=()=>{goDay(di+1,true)};
+$("all").onclick=()=>{chain=!chain;$("all").textContent=chain?"이어보기 켬":"전체 이어보기";if(chain&&!playing)goDay(di,true)};
+$("spd").onclick=()=>{spd=spd===1?2:spd===2?.5:1;$("spd").textContent=(spd===.5?"0.5":spd)+"×"};
+$("prog").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,sc=scenes[si];
+ for(let k=0;k<sc.st.length;k++){const pp=sc.paths[k];if(pp){const d=k<=i?dstr(sc.st[k].c,1):"";pp[0].setAttribute("d",d);pp[1].setAttribute("d",d)}setPin(k,k<i?"v":"f")}
+ step=i;arrive();setPlay(false);pauseAt=performance.now();progUI()};
+$("chips").innerHTML=DAYS.map((x,i)=>{const L=dl(x[0]);return`<button type="button" aria-pressed="false">${L.md} ${L.w}<small>${[...new Set(x[1].filter(s=>s[0]!=="europe"&&s[0]!=="andal"&&s[0]!=="asia"&&!(s[0] in XF)).map(s=>KO[s[0]]))].join(" → ")}</small></button>`}).join("");
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=[...$("chips").children].indexOf(b);goDay(i,true)};
+addEventListener("keydown",e=>{if(e.key===" "){e.preventDefault();$("play").click()}else if(e.key==="ArrowRight")$("next").click();else if(e.key==="ArrowLeft")$("prev").click()});
+addEventListener("resize",()=>{clampCam(camT,view())});
+let start=0;const h=(location.hash||"").match(/#d(\d{8})/);if(h){const k=DATES.indexOf(h[1].slice(0,4)+"-"+h[1].slice(4,6)+"-"+h[1].slice(6));if(k>=0)start=k}
+preloadAll();goDay(start,false);cam={...camT};requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
