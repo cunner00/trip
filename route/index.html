@@ -244,7 +244,7 @@ function build(d){const day=DAYS.find(x=>x[0]===d);return day[1].map(([city,home
 // 카메라
 let cam={x:W/2,y:H/2,z:1},camT={x:W/2,y:H/2,z:1},S=1;
 function view(){const w=map.clientWidth,h=map.clientHeight;const ov=scenes[si]&&scenes[si].over&&!scenes[si].xf;return{w,h,base:1,min:ov?Math.min(w/W,h/H):Math.max(w/W,(h+95)/H)}}
-function clampCam(c,v){c.z=cl(c.z,v.min,3);const s=v.base*c.z,hw=v.w/2/s,hh=v.h/2/s;c.x=hw*2>W?W/2:cl(c.x,hw,W-hw);c.y=hh*2>H?H/2:cl(c.y,hh-95/s,H-hh+25/s);return c}
+function clampCam(c,v){c.z=cl(c.z,c.loose?Math.min(v.min,Math.min(v.w/W,v.h/H)*.92):v.min,3);const s=v.base*c.z,hw=v.w/2/s,hh=v.h/2/s;c.x=hw*2>W?W/2:cl(c.x,hw,W-hw);c.y=hh*2>H?H/2:cl(c.y,hh-95/s,H-hh+25/s);return c}
 function scr(p){const v=view(),s=v.base*cam.z;return[v.w/2+(p[0]-cam.x)*s,v.h/2+(p[1]-cam.y)*s]}
 function applyCam(){const v=view(),s=v.base*cam.z;stage.style.transform=`translate(${v.w/2-cam.x*s}px,${v.h/2-cam.y*s}px) scale(${s})`}
 
@@ -365,10 +365,10 @@ $("play").onclick=()=>{if(playing){pauseAt=performance.now();setPlay(false)}else
 // ---------- 손으로 지도 보기: 끌어서 이동, 두 손가락(또는 마우스 휠)으로 확대·축소, 두 번 탭하면 확대 ----------
 // 재생 중에 지도를 만지면 자동으로 멈추고, ▶ 재생을 다시 누르면 원래 따라가던 화면으로 돌아가요.
 const pts=new Map();let gest=null,moved=false,lastTap=0,downAt=null;
-function anchorZoom(nz,sx,sy){const v=view();nz=cl(nz,v.min,3);const r=map.getBoundingClientRect(),px=sx-r.left-v.w/2,py=sy-r.top-v.h/2;
+function anchorZoom(nz,sx,sy){const v=view();cam.loose=true;nz=cl(nz,Math.min(v.min,Math.min(v.w/W,v.h/H)*.92),3);const r=map.getBoundingClientRect(),px=sx-r.left-v.w/2,py=sy-r.top-v.h/2;
  const mx=cam.x+px/cam.z,my=cam.y+py/cam.z;cam.z=nz;cam.x=mx-px/nz;cam.y=my-py/nz;clampCam(cam,v);camT={...cam};moved=true}
 function stopForHand(){if(playing){pauseAt=performance.now();setPlay(false)}}
-function refocus(){const sc=scenes[si];if(!sc)return;moved=false;const v=view();
+function refocus(){const sc=scenes[si];if(!sc)return;moved=false;cam.loose=false;const v=view();
  if(sc.over){fitTo(sc.st.filter(x=>!x.off).map(x=>x.p),false,true);return}
  if(phase==="move")return;const x=sc.st[Math.min(step,sc.st.length-1)];
  if(phase==="idle"){fitTo(sc.st.filter(x=>!x.off).map(x=>x.p).concat(sc.home&&!sc.hfar?[sc.home]:[]),false,false);return}
