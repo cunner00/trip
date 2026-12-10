@@ -107,6 +107,13 @@ body.video #closeB{display:none}
 body.live #lvsw{display:flex}
 #lvsw button{border:0;border-radius:14px;padding:6px 11px;background:rgba(255,250,240,.95);box-shadow:0 1px 4px rgba(60,40,20,.2);font:700 12.5px "Noto Sans KR",sans-serif;color:#2b2620}
 #lvsw button.on{background:#2f5d8a;color:#fff}
+#mm{position:absolute;left:10px;bottom:30px;z-index:4;border-radius:10px;overflow:hidden;border:2px solid #fffaf0;box-shadow:0 2px 8px rgba(60,40,20,.3);background:#e9e4da;display:none;touch-action:none;cursor:pointer}
+#mm img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mm .vr{position:absolute;border:2px solid #d2552f;background:rgba(210,85,47,.12);border-radius:2px;box-sizing:border-box}
+#mm .dt{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#2f5d8a;border:1.5px solid #fff}
+#mm .me{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#2f7fe0;border:1.5px solid #fff;box-shadow:0 0 0 3px rgba(47,127,224,.3)}
+body.video #mm{display:none!important}
+@media(min-width:900px){#mm{bottom:14px}}
 @media(prefers-reduced-motion:reduce){.pin.cur{animation:none}}
 </style>
 
@@ -114,7 +121,7 @@ body.live #lvsw{display:flex}
  <div id="map">
   <div id="ghost" aria-hidden="true"></div><div id="stage"><img id="bg" alt=""><svg id="rt" viewBox="0 0 1024 1536" preserveAspectRatio="none"></svg></div>
   <div id="ov"><div id="tok"><svg viewBox="0 0 40 32"><use id="tku" href="#i-walker"/></svg></div></div>
-  <div id="meDot"></div><div id="fpin"></div><div id="lvsw"><button type="button" data-c="london" class="on">런던</button><button type="button" data-c="engs">근교</button><button type="button" data-c="edin">에든버러</button><button type="button" data-c="scot">스코틀랜드</button><button type="button" data-c="dubl">더블린</button><button type="button" data-c="irel">아일랜드</button><button type="button" data-c="ukie">영국 전체</button></div><button id="closeB" type="button" aria-label="닫기">✕ 닫기</button><div id="mapbtn"><button id="meB" type="button" aria-label="내 위치">📍</button><button id="favB" type="button" aria-label="자주 가는 곳">⭐</button></div><div id="favp"></div><div id="tt"></div><div id="attr">© OpenStreetMap · OpenFreeMap</div><div id="hd"><h1 id="city">London</h1><div class="d" id="dd"></div></div>
+  <div id="mm" aria-label="전체 지도"><img alt=""><div class="vr"></div><div class="dt"></div><div class="me"></div></div><div id="meDot"></div><div id="fpin"></div><div id="lvsw"><button type="button" data-c="london" class="on">런던</button><button type="button" data-c="engs">근교</button><button type="button" data-c="edin">에든버러</button><button type="button" data-c="scot">스코틀랜드</button><button type="button" data-c="dubl">더블린</button><button type="button" data-c="irel">아일랜드</button><button type="button" data-c="ukie">영국 전체</button></div><button id="closeB" type="button" aria-label="닫기">✕ 닫기</button><div id="mapbtn"><button id="meB" type="button" aria-label="내 위치">📍</button><button id="favB" type="button" aria-label="자주 가는 곳">⭐</button></div><div id="favp"></div><div id="tt"></div><div id="attr">© OpenStreetMap · OpenFreeMap</div><div id="hd"><h1 id="city">London</h1><div class="d" id="dd"></div></div>
  </div>
  <button id="vx" type="button" aria-label="영상 모드 끄기">✕</button>
  <section id="sheet">
@@ -397,7 +404,7 @@ function finishScene(){if(step<scenes[si].st.length)setPin(step,"v");
 function showDone(){const sc=scenes[si],L=dl(DATES[di]);$("gm").hidden=true;$("nic").textContent="✨";$("nt").textContent=`${L.md} (${L.w}) 끝`;$("nn").textContent=`${sc.st.length}곳을 다녀왔어요`;$("ns").textContent=di<DATES.length-1?"다음 날로 넘어가려면 ▶":"여행 끝 · 입주 완료!";const d=DATES[di],j=JR.find(x=>x.date===d&&x.text),sp=EX.filter(e=>e.date===d).reduce((a,e)=>a+(+e.actKrw||0),0);if(j||sp){$("nn").textContent=j?"📔 "+String(j.text).split("\n")[0].slice(0,60):$("nn").textContent;$("ns").textContent=(sp?"💳 이날 쓴 돈 약 "+Math.round(sp/1e4)+"만 원":"")}progUI()}
 
 let last=performance.now();
-function frame(now){updTiles(now);drawMe(now);if(bg&&bg._c&&!bg._ok&&bg._t&&now-bg._t>4000&&!bg._w){bg._w=1;const im=freshImg(bg._c);im.id='bg';im.alt='';im._w=1;im._t=now;stage.replaceChild(im,bg);bg=im}
+function frame(now){updTiles(now);drawMe(now);updMM();if(bg&&bg._c&&!bg._ok&&bg._t&&now-bg._t>4000&&!bg._w){bg._w=1;const im=freshImg(bg._c);im.id='bg';im.alt='';im._w=1;im._t=now;stage.replaceChild(im,bg);bg=im}
 const dt=Math.min(64,now-last);last=now;
  if(playing&&phase!=="idle"){const el=(now-t0)*spd,f=cl(el/dur,0,1);const sc=scenes[si],x=sc.st[step];
   if(phase==="move"){const e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;const q=at(x.c,e);ptok=[q[0],q[1]];if(x.m==="plane"){tok.classList.remove("flip");tok.querySelector("svg").style.transform=`rotate(${Math.atan2(q[3],q[2])*180/Math.PI+90}deg)`}else tok.classList.toggle("flip",q[2]<0);
@@ -445,7 +452,7 @@ function refocus(){const sc=scenes[si];if(!sc)return;moved=false;cam.loose=false
  if(phase==="move")return;const x=sc.st[Math.min(step,sc.st.length-1)];
  if(phase==="idle"){fitTo(sc.st.filter(x=>!x.off).map(x=>x.p).concat(sc.home&&!sc.hfar?[sc.home]:[]),false,false);return}
  camT={x:x.p[0],y:x.p[1]+60,z:1.05};clampCam(camT,v)}
-map.addEventListener("pointerdown",e=>{if(ghost||e.target.closest("#mapbtn,#favp,#closeB,#lvsw,a,button"))return;stopForHand();try{map.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);gest=null;downAt=[e.clientX,e.clientY]});
+map.addEventListener("pointerdown",e=>{if(ghost||e.target.closest("#mapbtn,#favp,#closeB,#lvsw,#mm,a,button"))return;stopForHand();try{map.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);gest=null;downAt=[e.clientX,e.clientY]});
 map.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
  if(pts.size===1){cam.x-=(e.clientX-pr[0])/cam.z;cam.y-=(e.clientY-pr[1])/cam.z;clampCam(cam,view());camT={...cam};moved=true}
  else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
@@ -491,6 +498,20 @@ function startLive(c){c=c||"london";document.body.classList.add("live");const g=
 // ---------- ✕ 닫기: 앱에서 새 창으로 열렸으면 창을 닫고, 아니면 이전 화면(없으면 여행 앱)으로 ----------
 $("closeB").onclick=()=>{setPlay(false);try{window.close()}catch(_){}
  setTimeout(()=>{if(document.visibilityState==="hidden")return;if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin)history.back();else location.href="../"},250)};
+
+// ---------- 미니맵: 화면 구석에 지도 전체와 지금 보는 범위를 작게 보여줘요. 누르면 그 자리로 이동 ----------
+const mm=$("mm");let mmK=1;
+function updMM(){const sc=scenes[si];if(!sc||!MAPS[sc.city]){mm.style.display="none";return}const v=view(),s=cam.z,vw=v.w/s,vh=v.h/s;
+ if(vw*vh>W*H*.55){mm.style.display="none";return}
+ const k=Math.min(112/W,124/H);mmK=k;mm.style.display="block";mm.style.width=W*k+"px";mm.style.height=H*k+"px";
+ const im=mm.firstElementChild,src="img/t_"+sc.city+".webp";if(im._s!==src){im.src=src;im._s=src}
+ const x0=cl(cam.x-vw/2,0,W),y0=cl(cam.y-vh/2,0,H),x1=cl(cam.x+vw/2,0,W),y1=cl(cam.y+vh/2,0,H),vr=mm.children[1];
+ vr.style.left=x0*k+"px";vr.style.top=y0*k+"px";vr.style.width=Math.max(6,(x1-x0)*k)+"px";vr.style.height=Math.max(6,(y1-y0)*k)+"px";
+ const dt=mm.children[2],p=!LIVE&&ptok&&!sc.over?ptok:null;if(p&&!off(p)){dt.style.display="block";dt.style.left=p[0]*k+"px";dt.style.top=p[1]*k+"px"}else dt.style.display="none";
+ const me=mm.children[3],q=ME?cityHas(ME[0],ME[1]):null;if(q){me.style.display="block";me.style.left=q[0]*k+"px";me.style.top=q[1]*k+"px"}else me.style.display="none"}
+function mmGo(e){const r=mm.getBoundingClientRect();const x=(e.clientX-r.left)/mmK,y=(e.clientY-r.top)/mmK;stopForHand();cam.loose=true;camT={x,y,z:cam.z,loose:true};clampCam(camT,view());moved=true}
+mm.addEventListener("pointerdown",e=>{e.stopPropagation();mmGo(e);mm._d=true;try{mm.setPointerCapture(e.pointerId)}catch(_){}});
+mm.addEventListener("pointermove",e=>{if(mm._d)mmGo(e)});mm.addEventListener("pointerup",()=>{mm._d=false});mm.addEventListener("pointercancel",()=>{mm._d=false});
 $("prev").onclick=()=>{chain=false;$("all").setAttribute("aria-pressed",false);goDay(di-1,true)};
 $("next").onclick=()=>{goDay(di+1,true)};
 $("all").onclick=()=>{chain=!chain;$("all").textContent=chain?"이어보기 켬":"이어보기";if(chain&&!playing)goDay(di,true)};
