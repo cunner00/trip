@@ -235,9 +235,13 @@ function placeTag(i){if(tagEl){tagEl.remove();tagEl=null}if(edgeEl){edgeEl.remov
  if(x.off){edgeEl=document.createElement("div");edgeEl.id="edge";edgeEl.textContent=(x.p[0]<0?"← ":x.p[0]>W?"→ ":"")+x.n;edgeEl._p=[cl(x.p[0],60,W-60),cl(x.p[1],60,H-60)];ov.appendChild(edgeEl);return}
  tagEl=document.createElement("div");tagEl.className="tag";tagEl.innerHTML=`<small></small>`;tagEl.firstChild.textContent=x.t;tagEl.appendChild(document.createTextNode(x.n));tagEl._p=x.p;ov.appendChild(tagEl)}
 
+// 걸을 때: 출발지와 도착지가 한 화면에 들어오게 거리만큼 줌아웃 (너무 작아지지 않게 한계)
+function walkFit(sc,x){x.wf=null;if(x.m!=="walk"||sc.over)return;const v=view(),a=x.c.pts[0],b=x.p,T=135,B=80,S=60;
+ const sx=Math.abs(b[0]-a[0]),sy=Math.abs(b[1]-a[1]),zf=Math.min((v.w-2*S)/Math.max(sx,1),(v.h-T-B)/Math.max(sy,1));
+ const z=cl(zf,.55,1.05);x.wf={z,fits:zf>=.55,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2-(T-B)/2/z}}
 function startStep(){const sc=scenes[si],x=sc.st[step];
  if(step>0)setPin(step-1,"v");
- if(x.c){phase="move";dur=cl(x.c.L/150,1.4,x.m==="plane"?6:4.2)*1000;setTokMode(x.m);showMove(step);
+ if(x.c){phase="move";dur=cl(x.c.L/150,1.4,x.m==="plane"?6:4.2)*1000;setTokMode(x.m);showMove(step);walkFit(sc,x);
   if(tagEl){tagEl.remove();tagEl=null}if(edgeEl){edgeEl.remove();edgeEl=null}}
  else{phase="stay";dur=2600;arrive()}
  t0=performance.now();progUI()}
@@ -268,7 +272,7 @@ const dt=Math.min(64,now-last);last=now;
   if(phase==="move"){const e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;const q=at(x.c,e);ptok=[q[0],q[1]];if(x.m==="plane"){tok.classList.remove("flip");tok.querySelector("svg").style.transform=`rotate(${Math.atan2(q[3],q[2])*180/Math.PI+90}deg)`}else tok.classList.toggle("flip",q[2]<0);
    const pp=sc.paths[step];if(pp){const d=dstr(x.c,e);pp[0].setAttribute("d",d);pp[1].setAttribute("d",d)}
    if(x.m==="walk"){const ph=Math.floor(el/260)%2;tku.setAttribute("href",ph?"#i-walker2":"#i-walker")}
-   const v=view();if(sc.city==="asia"){camT={x:ptok[0],y:ptok[1]+40,z:1.15};clampCam(camT,v)}else if(!sc.over){camT={x:ptok[0],y:ptok[1]+60,z:x.m==='walk'?Math.max(.95,camT.z):cl(camT.z,.55,.8)};clampCam(camT,v)}
+   const v=view();if(sc.city==="asia"){camT={x:ptok[0],y:ptok[1]+40,z:1.15};clampCam(camT,v)}else if(!sc.over){if(x.wf){const w=x.wf;camT=w.fits?{x:w.mx,y:w.my,z:w.z}:{x:ptok[0],y:ptok[1]+30/w.z,z:w.z}}else camT={x:ptok[0],y:ptok[1]+60,z:cl(camT.z,.55,.8)};clampCam(camT,v)}
    if(f>=1)arrive()}
   else if(phase==="stay"){if(f>=1){step++;if(step>=sc.st.length)finishScene();else startStep()}}
   else if(phase==="pause"){if(!bg._ok){t0=now}else if(f>=1){phase="go";step=0;startStep()}}}
