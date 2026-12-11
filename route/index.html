@@ -115,6 +115,20 @@ body.live #lvsw{display:flex}
 body.video #mm{display:none!important}
 @media(min-width:900px){#mm{bottom:14px}}
 @media(prefers-reduced-motion:reduce){.pin.cur{animation:none}}
+#srB{display:none}body.live #srB{display:block}
+#srp{position:absolute;right:60px;top:calc(env(safe-area-inset-top,0px) + 66px);width:min(310px,calc(100vw - 80px));max-height:62%;overflow:auto;background:rgba(255,250,240,.97);border-radius:14px;box-shadow:0 4px 16px rgba(60,40,20,.25);padding:8px;z-index:5;display:none;font-family:"Noto Sans KR",sans-serif}
+#srp.open{display:block}
+#srf{display:flex;gap:6px}
+#srq{flex:1;min-width:0;border:1.5px solid #e6dac3;border-radius:10px;padding:9px 10px;font:15px "Noto Sans KR",sans-serif;background:#fff;color:#2b2620}
+#srf button{border:0;border-radius:10px;padding:0 12px;background:#2f5d8a;color:#fff;font:700 14px "Noto Sans KR",sans-serif}
+#srl .sr{padding:9px 4px;border-bottom:1px solid #eadfca}
+#srl .sr:last-child{border-bottom:0}
+#srl .sr b{display:block;font-size:14px;color:#2b2620;line-height:1.3}
+#srl .sr small{display:block;font-size:11px;color:#7a6f62;margin-top:1px}
+#srl .sb{display:flex;gap:5px;margin-top:6px}
+#srl .sb button,#srl .sb a{flex:1;border:0;border-radius:9px;padding:6px 2px;font:700 12px "Noto Sans KR",sans-serif;background:#efe5d1;color:#2b2620;text-align:center;text-decoration:none}
+#srl .emp{font-size:13px;color:#7a6f62;padding:10px 4px;line-height:1.5}
+body.pick #srp{display:none!important}
 #lifeB{display:none}body.live #lifeB{display:block}
 #lifeL{position:absolute;inset:0;pointer-events:none;z-index:3}
 #lifeL .lp{position:absolute;left:0;top:0;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);font-size:15px;line-height:27px;text-align:center;padding:0;pointer-events:auto;cursor:pointer;transition:opacity .25s}
@@ -183,7 +197,7 @@ body.pick #mapbtn,body.pick #lifep,body.pick #favp,body.pick #lvsw,body.pick #li
  <div id="map">
   <div id="ghost" aria-hidden="true"></div><div id="stage"><img id="bg" alt=""><svg id="rt" viewBox="0 0 1024 1536" preserveAspectRatio="none"></svg></div>
   <div id="ov"><div id="tok"><svg viewBox="0 0 40 32"><use id="tku" href="#i-walker"/></svg></div></div>
-  <div id="mm" aria-label="전체 지도"><img alt=""><div class="vr"></div><div class="dt"></div><div class="me"></div></div><div id="meDot"></div><div id="fpin"></div><div id="lvsw"><button type="button" data-c="london" class="on">런던</button><button type="button" data-c="engs">근교</button><button type="button" data-c="edin">에든버러</button><button type="button" data-c="scot">스코틀랜드</button><button type="button" data-c="dubl">더블린</button><button type="button" data-c="irel">아일랜드</button><button type="button" data-c="ukie">영국 전체</button></div><button id="closeB" type="button" aria-label="닫기">✕ 닫기</button><div id="mapbtn"><button id="meB" type="button" aria-label="내 위치">📍</button><button id="favB" type="button" aria-label="자주 가는 곳">⭐</button><button id="lifeB" type="button" aria-label="생활 기록">📒</button></div><div id="favp"></div><div id="lifep"></div><div id="tt"></div><div id="attr">© OpenStreetMap · OpenFreeMap</div><div id="hd"><h1 id="city">London</h1><div class="d" id="dd"></div></div>
+  <div id="mm" aria-label="전체 지도"><img alt=""><div class="vr"></div><div class="dt"></div><div class="me"></div></div><div id="meDot"></div><div id="fpin"></div><div id="lvsw"><button type="button" data-c="london" class="on">런던</button><button type="button" data-c="engs">근교</button><button type="button" data-c="edin">에든버러</button><button type="button" data-c="scot">스코틀랜드</button><button type="button" data-c="dubl">더블린</button><button type="button" data-c="irel">아일랜드</button><button type="button" data-c="ukie">영국 전체</button></div><button id="closeB" type="button" aria-label="닫기">✕ 닫기</button><div id="mapbtn"><button id="meB" type="button" aria-label="내 위치">📍</button><button id="favB" type="button" aria-label="자주 가는 곳">⭐</button><button id="lifeB" type="button" aria-label="생활 기록">📒</button><button id="srB" type="button" aria-label="장소 검색">🔍</button></div><div id="favp"></div><div id="lifep"></div><div id="srp"><form id="srf" autocomplete="off"><input id="srq" type="search" enterkeyhint="search" placeholder="장소·주소 (예: Boots, Tesco, 카페 이름)" aria-label="장소 검색"><button type="submit">찾기</button></form><div id="srl"></div></div><div id="tt"></div><div id="attr">© OpenStreetMap · OpenFreeMap</div><div id="hd"><h1 id="city">London</h1><div class="d" id="dd"></div></div>
  </div>
  <button id="vx" type="button" aria-label="영상 모드 끄기">✕</button>
  <section id="sheet">
@@ -525,7 +539,7 @@ function refocus(){const sc=scenes[si];if(!sc)return;moved=false;cam.loose=false
  if(phase==="move")return;const x=sc.st[Math.min(step,sc.st.length-1)];
  if(phase==="idle"){fitTo(sc.st.filter(x=>!x.off).map(x=>x.p).concat(sc.home&&!sc.hfar?[sc.home]:[]),false,false);return}
  camT={x:x.p[0],y:x.p[1]+60,z:1.05};clampCam(camT,v)}
-map.addEventListener("pointerdown",e=>{if(ghost||e.target.closest("#mapbtn,#favp,#lifep,#closeB,#lvsw,#mm,a,button"))return;stopForHand();try{map.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);gest=null;downAt=[e.clientX,e.clientY]});
+map.addEventListener("pointerdown",e=>{if(ghost||e.target.closest("#mapbtn,#favp,#lifep,#srp,#closeB,#lvsw,#mm,a,button"))return;stopForHand();try{map.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);gest=null;downAt=[e.clientX,e.clientY]});
 map.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
  if(pts.size===1){cam.x-=(e.clientX-pr[0])/cam.z;cam.y-=(e.clientY-pr[1])/cam.z;clampCam(cam,view());camT={...cam};moved=true}
  else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
@@ -533,30 +547,39 @@ map.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const pr=
 const handUp=e=>{const was=pts.size;pts.delete(e.pointerId);gest=null;
  if(e.type==="pointerup"&&was===1&&downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<8){const n=performance.now();if(n-lastTap<320){anchorZoom(cam.z*1.6,e.clientX,e.clientY);lastTap=0}else lastTap=n}};
 map.addEventListener("pointerup",handUp);map.addEventListener("pointercancel",handUp);
-map.addEventListener("wheel",e=>{if(e.target.closest("#favp,#lifep"))return;e.preventDefault();stopForHand();anchorZoom(cam.z*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+map.addEventListener("wheel",e=>{if(e.target.closest("#favp,#lifep,#srp"))return;e.preventDefault();stopForHand();anchorZoom(cam.z*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 
 // ---------- 📍 내 위치 · ⭐ 자주 가는 곳 ----------
-const FAV0=[["🏠","굿이너프 칼리지","우리 집 · 메클렌버그 광장",51.5259,-0.1188],["🛒","웨이트로즈 블룸즈버리","브런즈윅 센터",51.5241,-0.1234],["🛒","웨이트로즈 킹스크로스","그래너리 스퀘어 옆",51.5355,-0.1257],["🎓","얼스터대학 런던","로즈버리 애비뉴",51.5226,-0.1098],["🚇","러셀 스퀘어역","피카딜리선",51.5231,-0.1244],["🚉","킹스크로스 세인트판크라스역","유로스타 · 여러 노선",51.5308,-0.124]];
+const FAV0=[["🏠","굿이너프 칼리지","우리 집 · 메클렌버그 광장",51.5259,-0.1188],["🛒","웨이트로즈 블룸즈버리","브런즈윅 센터",51.5241,-0.1234],["🛒","웨이트로즈 킹스크로스","그래너리 스퀘어 옆",51.5355,-0.1257],["🎓","얼스터대학 런던","로즈버리 애비뉴",51.5226,-0.1098],["🚇","러셀 스퀘어역","피카딜리선",51.5231,-0.1244],["🚉","킹스크로스 세인트판크라스역","유로스타 · 여러 노선",51.5308,-0.124],["🛒","코옵 그레이스 인 로드","집에서 가장 가까운 작은 마트",51.52183,-0.11376],["🛒","M&S 푸드 킹스크로스","배틀 브리지 플레이스",51.53128,-0.12458],["🛒","리들 토트넘 코트 로드","값싼 대형 마트",51.52434,-0.13729],["🍜","오세요 한인마트 (토트넘 코트 로드)","라면·김치·한국 식재료",51.52335,-0.13722],["🍜","오세요 한인마트 (엔젤)","리버풀 로드",51.5338,-0.10704],["💊","부츠 약국 브런즈윅","브런즈윅 광장",51.52443,-0.12441],["🏤","우체국 마치몬트 스트리트","소포·우편",51.52462,-0.12521],["🩺","브런즈윅 메디컬 센터 (GP 동네 병원)","브런즈윅 광장 · 등록 가능한지 확인",51.5247,-0.12375],["🏥","UCL 병원 응급실 (A&E)","유스턴 로드 · 응급 시 999",51.5249,-0.1365],["🇰🇷","주영국 대한민국 대사관","60 버킹엄 게이트 · 여권·영사 업무",51.4987,-0.1376],["📚","대영도서관","유스턴 로드",51.5299,-0.12769]];
 let ME=null,meWatch=null,meWant=false,fpinP=null,fpinT=0;
 function toast(t){const e=$("tt");e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2600)}
-function favs(){let u=[];try{u=JSON.parse(localStorage.getItem("route_fav")||"[]")}catch(_){}return FAV0.concat(u.map(x=>["⭐",x.n,"내가 저장한 곳",x.la,x.lo,1]))}
+let SFAV=[];try{SFAV=JSON.parse(localStorage.getItem("route_sfav")||"[]")}catch(_){}
+function favs(){let u=[];try{u=JSON.parse(localStorage.getItem("route_fav")||"[]")}catch(_){}
+ return [FAV0[0]].concat(SFAV.map(x=>[x.cat||"⭐",x.name,(x.memo?x.memo+" · ":"")+(x.by?x.by+" 저장":"함께 저장한 곳"),x.la,x.lo,x]),u.map(x=>["⭐",x.n,"이 폰에만 저장됨 · 곧 함께 보기로 옮겨져요",x.la,x.lo,1]),FAV0.slice(1))}
 function cityHas(la,lo){const sc=scenes[si];if(!sc||!GEO[sc.city]||!MAPS[sc.city]||sc.over)return null;const q=proj(sc.city,la,lo);return inMap(sc.city,q)?q:null}
 function flyTo(q,z){stopForHand();cam.loose=true;camT={x:q[0],y:q[1]+20/z,z,loose:true};clampCam(camT,view());moved=true}
-function goFav(la,lo,name){const q=cityHas(la,lo);$("favp").classList.remove("open");$("favB").classList.remove("on");
- if(!q){toast("런던 지도에서 볼 수 있어요 · 🗺️ 런던 지도로 열어 보세요");return}fpinP=q;fpinT=performance.now();flyTo(q,1.25);toast(name)}
+function goFav(la,lo,name){let q=cityHas(la,lo);$("favp").classList.remove("open");$("favB").classList.remove("on");
+ if(!q&&LIVE){const c=LORDER.find(c=>lFits(c,{la,lo}));if(c){startLive(c);q=cityHas(la,lo)}}
+ if(!q){toast(LIVE?"지금 있는 지도들 밖이에요":"런던 지도에서 볼 수 있어요 · 🗺️ 런던 탭에서 열어 보세요");return}fpinP=q;fpinT=performance.now();flyTo(q,1.25);toast(name)}
 function renderFav(){const p=$("favp");p.innerHTML="";favs().forEach((f,i)=>{const d=document.createElement("div");d.className="fi";
  const n=document.createElement("div");n.className="fn";n.textContent=f[0]+" "+f[1];const sm=document.createElement("small");sm.textContent=f[2];n.appendChild(sm);n.onclick=()=>goFav(f[3],f[4],f[1]);
  const a=document.createElement("a");a.href=`https://www.google.com/maps/dir/?api=1&destination=${f[3]},${f[4]}&travelmode=walking`;a.target="_blank";a.rel="noopener";a.textContent="길찾기";
  d.appendChild(n);d.appendChild(a);
- if(f[5]){const x=document.createElement("button");x.className="fx";x.textContent="✕";x.setAttribute("aria-label","삭제");x.onclick=()=>{let u=[];try{u=JSON.parse(localStorage.getItem("route_fav")||"[]")}catch(_){}u=u.filter(y=>!(y.la===f[3]&&y.lo===f[4]));try{localStorage.setItem("route_fav",JSON.stringify(u))}catch(_){}renderFav()};d.appendChild(x)}
+ if(f[5]&&typeof f[5]==="object"){const r=f[5],x=document.createElement("button");x.className="fx";x.textContent="✕";x.setAttribute("aria-label","삭제");x.onclick=async()=>{if(!confirm(`'${r.name}'을(를) 자주 가는 곳에서 지울까요? 상대방 폰에서도 지워져요`))return;lBusy("지우는 중…");try{const L=await lTry("delJournal",[r.id],3,30000);lSetList(L);renderFav();toast("지웠어요")}catch(e){toast(lErr(e))}lBusy(false)};d.appendChild(x)}
+ else if(f[5]){const x=document.createElement("button");x.className="fx";x.textContent="✕";x.setAttribute("aria-label","삭제");x.onclick=()=>{let u=[];try{u=JSON.parse(localStorage.getItem("route_fav")||"[]")}catch(_){}u=u.filter(y=>!(y.la===f[3]&&y.lo===f[4]));try{localStorage.setItem("route_fav",JSON.stringify(u))}catch(_){}renderFav()};d.appendChild(x)}
  p.appendChild(d)});
- const b=document.createElement("button");b.className="fadd";b.textContent="➕ 지금 내 위치를 저장";b.onclick=()=>{if(!ME){toast("먼저 📍로 내 위치를 켜 주세요");return}const n=prompt("이 장소 이름 (예: 헬스장)");if(!n)return;let u=[];try{u=JSON.parse(localStorage.getItem("route_fav")||"[]")}catch(_){}u.push({n:n.slice(0,30),la:+ME[0].toFixed(5),lo:+ME[1].toFixed(5)});try{localStorage.setItem("route_fav",JSON.stringify(u))}catch(_){}renderFav();toast("저장했어요")};p.appendChild(b)}
+ const b=document.createElement("button");b.className="fadd";b.textContent="➕ 지금 내 위치를 저장";b.onclick=()=>{if(!ME){toast("먼저 📍로 내 위치를 켜 주세요");return}const n=prompt("이 장소 이름 (예: 헬스장)");if(!n)return;sFavAdd(n,ME[0],ME[1])};p.appendChild(b);
+ const b2=document.createElement("button");b2.className="fadd";b2.textContent="🔍 이름으로 찾아서 저장";b2.onclick=()=>{$("favp").classList.remove("open");$("favB").classList.remove("on");srOpen(true)};p.appendChild(b2)}
+async function sFavAdd(name,la,lo,icon,memo){const r={id:"",cid:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:String(name).slice(0,40),cat:icon||"⭐",date:lToday(),memo:String(memo||"").slice(0,120),la:+(+la).toFixed(5),lo:+(+lo).toFixed(5)};
+ lBusy("저장 중…");try{await lSave(r,null,false,"FAV");lBusy(false);toast("저장했어요 · 상대방 폰에도 보여요");if($("favp").classList.contains("open"))renderFav();return true}catch(e){lBusy(false);toast(lErr(e));return false}}
+async function favMigrate(){let u=[];try{u=JSON.parse(localStorage.getItem("route_fav")||"[]")}catch(_){}if(!u.length||!lKey())return;
+ for(const x of u.slice()){const r={id:"",cid:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:x.n,cat:"⭐",date:lToday(),memo:"",la:x.la,lo:x.lo};try{await lSave(r,null,false,"FAV");u=u.filter(y=>y!==x);try{localStorage.setItem("route_fav",JSON.stringify(u))}catch(_){}}catch(_){break}}}
 function meStart(){if(!navigator.geolocation){toast("이 브라우저에서는 위치를 쓸 수 없어요");return}
  if(meWatch==null)meWatch=navigator.geolocation.watchPosition(p=>{const first=!ME;ME=[p.coords.latitude,p.coords.longitude,p.coords.accuracy];if(first&&meWant){meWant=false;meCenter()}},
   e=>{toast(e.code===1?"위치 권한을 허용해 주세요 (설정 → 사파리/크롬 → 위치)":"위치를 찾지 못했어요");$("meB").classList.remove("on");meWant=false},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})}
 function meCenter(){const q=cityHas(ME[0],ME[1]);if(!q){toast("지금 위치는 이 지도 밖이에요");return}flyTo(q,1.3)}
 $("meB").onclick=()=>{$("meB").classList.add("on");if(ME)meCenter();else{meWant=true;toast("내 위치를 찾는 중…")}meStart()};
-$("favB").onclick=()=>{const p=$("favp"),o=!p.classList.contains("open");if(o)renderFav();p.classList.toggle("open",o);$("favB").classList.toggle("on",o)};
+$("favB").onclick=()=>{const p=$("favp"),o=!p.classList.contains("open");if(o){renderFav();lLoad().then(ok=>{if(ok&&p.classList.contains("open"))renderFav()})}if(o)srOpen(false);p.classList.toggle("open",o);$("favB").classList.toggle("on",o)};
 function drawMe(now){const e=$("meDot");const q=ME?cityHas(ME[0],ME[1]):null;if(q){const s=scr(q);e.style.display="block";e.style.left=s[0]+"px";e.style.top=s[1]+"px"}else e.style.display="none";
  const f=$("fpin");if(fpinP&&now-fpinT<4000&&cityHas(0,0)!==undefined){const s=scr(fpinP);f.style.display="block";f.style.left=s[0]+"px";f.style.top=s[1]+"px"}else f.style.display="none"}
 // ---------- 🗺️ 런던 생활 지도 모드 (?live=1): 여행 일정 없이 지도만 ----------
@@ -614,7 +637,8 @@ const lEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;"
 function lParse(j){const m=String(j.text||"").match(/^📍(.*?)｜(.*?)｜(-?[\d.]+),(-?[\d.]+)(?:｜(\w*))?\n?([\s\S]*)$/);if(!m)return null;
  return{id:j.id,date:j.date,name:m[1],cat:m[2],la:+m[3],lo:+m[4],cid:m[5]||"",memo:m[6]||"",key:j.key||"",by:j.by||"",at:j.at||""}}
 const lText=r=>"📍"+String(r.name).replace(/[｜\n]/g," ").slice(0,40)+"｜"+r.cat+"｜"+(+r.la).toFixed(5)+","+(+r.lo).toFixed(5)+"｜"+r.cid+"\n"+String(r.memo||"").slice(0,380);
-function lSetList(L){LREC=(L||[]).filter(j=>j.trip===LIFE_T).map(lParse).filter(Boolean).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.at<b.at?-1:1);
+function lSetList(L){SFAV=(L||[]).filter(j=>j.trip==="FAV").map(lParse).filter(Boolean);try{localStorage.setItem("route_sfav",JSON.stringify(SFAV))}catch(_){}
+ LREC=(L||[]).filter(j=>j.trip===LIFE_T).map(lParse).filter(Boolean).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.at<b.at?-1:1);
  try{localStorage.setItem("route_life",JSON.stringify(LREC))}catch(_){}
  if($("lifep").classList.contains("open"))lRender()}
 try{LREC=JSON.parse(localStorage.getItem("route_life")||"[]")}catch(_){LREC=[]}
@@ -640,10 +664,10 @@ const lShrink=(f,max,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im
 const lB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(b)});
 
 // 저장: 새 기록은 고유 표시(cid)를 넣어 두고, 응답이 끊기면 목록에서 확인한 뒤에만 다시 보내요(두 번 저장 방지)
-async function lSave(r,photoBlob,removePhoto){let by="";try{by=localStorage.getItem("myname")||""}catch(_){}
+async function lSave(r,photoBlob,removePhoto,trip){let by="";try{by=localStorage.getItem("myname")||""}catch(_){}
  if(!by){by=(prompt("기록에 남길 내 이름 (예: 동민) · 한 번만 물어봐요")||"").trim().slice(0,20);if(by)try{localStorage.setItem("myname",by)}catch(_){}}
  let photo=false;if(photoBlob)photo={name:"photo.jpg",mime:"image/jpeg",b64:await lB64(photoBlob)};else if(removePhoto)photo=null;
- const args=[LIFE_T,r.date,lText(r),by,photo,r.id||""];let L=null;
+ const args=[trip||LIFE_T,r.date,lText(r),by,photo,r.id||""];let L=null;
  for(let i=0;i<3&&!L;i++){try{L=await lCall("saveJournal",args,photo?60000:35000)}catch(e){if(e.srv||e.message==="NOKEY")throw e;
   try{const d=await lTry("getData",[],2,30000);const f=(d.journal||[]).map(lParse).find(x=>x&&x.cid===r.cid&&(!r.id||!photoBlob||x.key));if(f&&(!photoBlob||f.key)){L=d.journal}}catch(_){}}}
  if(!L)throw new Error("NET");
@@ -749,7 +773,27 @@ $("lifec").querySelector(".x").onclick=lCardClose;$("lifec").querySelector(".sto
 $("lifec").querySelector(".ed").onclick=()=>{const r=lOpen;if(!r)return;lEdit=r;$("lifec").classList.remove("open");lForm(r,[r.la,r.lo])};
 $("lifec").querySelector(".dl").onclick=()=>{if(lOpen)lDel(lOpen)};
 lFormInit();
-if(LIVE)setTimeout(lLoad,600);
+
+// ---------- 🔍 장소 검색: 이름·주소로 찾아서 지도에서 보기, ⭐ 저장, 📒 기록 (오픈스트리트맵 검색) ----------
+function srOpen(o){const p=$("srp");p.classList.toggle("open",o);$("srB").classList.toggle("on",o);if(o){$("favp").classList.remove("open");$("favB").classList.remove("on");$("lifep").classList.remove("open");$("lifeB").classList.remove("on");setTimeout(()=>$("srq").focus(),50);if(!$("srl").childElementCount)$("srl").innerHTML='<div class="emp">찾고 싶은 가게·장소 이름이나 주소를 적어 주세요.<br>영어로 적으면 더 잘 찾아요.</div>'}}
+$("srB").onclick=()=>srOpen(!$("srp").classList.contains("open"));
+let srBusy=0;
+$("srf").onsubmit=async ev=>{ev.preventDefault();const q=$("srq").value.trim();if(!q||srBusy)return;srBusy=1;const L=$("srl");L.innerHTML='<div class="emp">찾는 중…</div>';
+ try{const c=scenes[si].city,a=lUnproj(c,0,0),b=lUnproj(c,MAPS[c][0],MAPS[c][1]);
+  const u="https://nominatim.openstreetmap.org/search?"+new URLSearchParams({q,format:"jsonv2",limit:"8","accept-language":"ko,en",countrycodes:"gb,ie",viewbox:[a[1],a[0],b[1],b[0]].map(x=>x.toFixed(4)).join(",")});
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);const r=await fetch(u,{signal:ac.signal});clearTimeout(t);const d=await r.json();
+  if(!d.length){L.innerHTML='<div class="emp">찾지 못했어요. 영어 이름이나 거리 이름을 넣어 보세요.<br>예: <b>Boots Brunswick</b>, <b>Tesco Holborn</b></div>';return}
+  L.innerHTML="";d.forEach(x=>{const la=+x.lat,lo=+x.lon,parts=String(x.display_name||"").split(",").map(s=>s.trim()),name=x.name||parts[0],sub=parts.slice(x.name?1:1,4).join(", ");
+   const el=document.createElement("div");el.className="sr";el.innerHTML=`<b>${lEsc(name)}</b><small>${lEsc(sub)}</small><div class="sb"><button type="button" class="v">보기</button><button type="button" class="f">⭐ 저장</button><button type="button" class="r">📒 기록</button><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=walking">길찾기</a></div>`;
+   el.querySelector(".v").onclick=()=>{srOpen(false);goFav(la,lo,name);fpinT=performance.now()+26000};
+   el.querySelector(".f").onclick=()=>{const n=prompt("저장할 이름",name);if(n)sFavAdd(n,la,lo,"⭐",parts.slice(1,3).join(", "))};
+   el.querySelector(".r").onclick=()=>{srOpen(false);goFav(la,lo,name);fpinT=performance.now()+26000;lEdit=null;lDraft={name:String(name).slice(0,40),date:lToday(),memo:"",cat:"기타",ph:null,del:false};setTimeout(()=>lForm(null,[la,lo]),400)};
+   L.appendChild(el)})}
+ catch(e){L.innerHTML='<div class="emp">검색이 안 됐어요. 인터넷 연결을 확인하고 다시 해 주세요.</div>'}
+ finally{srBusy=0}};
+$("lifeB").addEventListener("click",()=>srOpen(false));
+
+if(LIVE)setTimeout(()=>lLoad().then(ok=>{if(ok)favMigrate()}),600);
 
 if(LIVE){startLive();requestAnimationFrame(frame)}else{preloadAll();goDay(start,false);cam={...camT};requestAnimationFrame(frame);syncPlan()}if(/[?&]video=1/.test(location.search))setVideo(true);
 })();
