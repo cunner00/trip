@@ -399,7 +399,7 @@ function build(d){const day=DAYS.find(x=>x[0]===d);return day[1].map(([city,home
 
 
 // ---------- 런던은 넓은 지도라 화면에 보이는 조각만 선명한 그림으로 불러와요 ----------
-const TILES={london:{tw:1034,th:1025,rows:2,cols:3}};let tl=null,tlT=0;
+const TILES={london:{tw:1034,th:1025,rows:2,cols:3},malaga:{tw:1150,th:1150,rows:1,cols:2}};let tl=null,tlT=0;
 function setTiles(c){if(tl){tl.remove();tl=null}const T=TILES[c];if(!T)return;tl=document.createElement("div");tl.id="tl";tl.style.cssText="position:absolute;left:0;top:0";tl._c=c;
  for(let r=0;r<T.rows;r++)for(let k=0;k<T.cols;k++){const im=document.createElement("img");im.alt="";im.style.cssText=`left:${k*T.tw}px;top:${r*T.th}px;width:${T.tw}px;height:${T.th}px;right:auto;bottom:auto;opacity:0`;im._u=`img/${c}_${r}_${k}.webp`;im.onload=()=>{im.style.opacity=1};tl.appendChild(im)}
  stage.insertBefore(tl,rt)}
