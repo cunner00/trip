@@ -428,8 +428,8 @@ function showStart(){const sc=scenes[si];if(tagEl){tagEl.remove();tagEl=null}if(
  if(sc.home&&sc.hname){if(sc.hfar){edgeEl=document.createElement('div');edgeEl.id='edge';edgeEl.textContent=sc.hname;edgeEl._p=[cl(sc.home[0],60,W-60),cl(sc.home[1],60,H-60)];ov.appendChild(edgeEl)}else{tagEl=document.createElement('div');tagEl.className='tag';tagEl.innerHTML='<small>출발</small>';tagEl.appendChild(document.createTextNode(sc.hname));tagEl._p=sc.home;ov.appendChild(tagEl)}}}
 // 위쪽 제목(T)·아래쪽 시트와 겹치는 부분(B)·양옆(S)을 비워 두고 맞추기
 function fitTo(pts,instant,over){const v=view();const xs=pts.map(p=>cl(p[0],0,W)),ys=pts.map(p=>cl(p[1],0,H));
- const T=over?120:135,B=over?110:80,S=over?(scenes[si]&&scenes[si].city==='andal'?95:40):46,sx=Math.max(...xs)-Math.min(...xs),sy=Math.max(...ys)-Math.min(...ys);
- const z=cl(Math.min((v.w-2*S)/Math.max(sx,1),(v.h-T-B)/Math.max(sy,1)),v.min,over?2.2:1.1);
+ const AN=over&&scenes[si]&&scenes[si].city==='andal',T=over?120:135,B=AN?200:over?110:80,S=over?(AN?95:40):46,sx=Math.max(...xs)-Math.min(...xs),sy=Math.max(...ys)-Math.min(...ys);
+ const z=cl(Math.min((v.w-2*S)/Math.max(sx,1),(v.h-T-B)/Math.max(sy,1)),v.min,AN?1.15:over?2.2:1.1);
  camT={x:(Math.max(...xs)+Math.min(...xs))/2,y:(Math.max(...ys)+Math.min(...ys))/2-(T-B)/2/z,z};clampCam(camT,v);if(instant)cam={...camT}}
 function setTokMode(m){const id=m==="walk"?"walker":m;tku.setAttribute("href","#i-"+id);tok.dataset.m=m;
  const svg=tok.querySelector("svg");svg.style.transform='';svg.setAttribute("viewBox",m==="walk"?"0 0 40 32":"0 0 32 32")}
@@ -439,7 +439,7 @@ function showNow(i){const sc=scenes[si];const x=sc.st[i];
   if(sc.home&&sc.hname){$("nic").textContent=sc.hfar?(f0.m==="train"?"🚉":"✈️"):"🏨";$("nt").textContent=`${L.md} (${L.w}) · ${sc.hfar?"도착":"출발"}`;$("nn").textContent=sc.hname;$("ns").textContent=`오늘 ${sc.st.length}곳 · ${KO[sc.city]}`;return}
   $("nic").textContent="🗺️";$("nt").textContent=`${L.md} (${L.w})`;$("nn").textContent=`${KO[sc.city]}의 하루`;$("ns").textContent=`${sc.st.length}곳 · 재생을 눌러 따라가 보세요`;return}
  $("nic").textContent=x.ic;$("nt").textContent=x.t+(x.e?"–"+x.e:"");const g=$("gm");g.hidden=false;g.href=gmap(x.ll);$("nn").textContent=x.n;$("ns").textContent=x.s||""}
-function showMove(i){const x=scenes[si].st[i];$("nic").textContent=x.ic;$("nt").textContent=`${x.t} 도착 예정 · ${MODEKO[x.m]||"이동"}으로 이동 중`;$("nn").textContent=x.n;$("ns").textContent=x.s||""}
+function showMove(i){const x=scenes[si].st[i];$("nic").textContent=x.ic;$("nt").textContent=`${x.t} 도착 예정 · ${({plane:"비행기로",walk:"도보로",metro:"지하철로",bus:"버스로",car:"차량으로",train:"기차로"})[x.m]||"이동"} 이동 중`;$("nn").textContent=x.n;$("ns").textContent=x.s||""}
 function progUI(){const sc=scenes[si];$("prog").innerHTML=sc.st.map((x,i)=>`<button type="button" aria-label="${i+1}번째 장소" class="${i<step?"dn":i===step&&phase!=="idle"?"on":""}" data-i="${i}"><i></i></button>`).join("")}
 function setPin(i,cls){const el=pins[i];if(el){el.className="pin "+cls;if(cls==="cur"){el.textContent=scenes[si].st[i].ic}else el.textContent=i+1}}
 function placeTag(i){if(tagEl){tagEl.remove();tagEl=null}if(edgeEl){edgeEl.remove();edgeEl=null}const x=scenes[si].st[i];
