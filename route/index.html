@@ -411,7 +411,10 @@ let cam={x:W/2,y:H/2,z:1},camT={x:W/2,y:H/2,z:1},S=1;
 function view(){const w=map.clientWidth,h=map.clientHeight;const ov=scenes[si]&&scenes[si].over&&!scenes[si].xf;return{w,h,base:1,min:ov?Math.min(w/W,h/H):Math.max(w/W,(h+95)/H)}}
 function clampCam(c,v){c.z=cl(c.z,c.loose?Math.min(v.min,Math.min(v.w/W,v.h/H)*.92):v.min,3);const s=v.base*c.z,hw=v.w/2/s,hh=v.h/2/s;c.x=hw*2>W?W/2:cl(c.x,hw,W-hw);c.y=hh*2>H?H/2:cl(c.y,hh-95/s,H-hh+25/s);return c}
 function scr(p){const v=view(),s=v.base*cam.z;return[v.w/2+(p[0]-cam.x)*s,v.h/2+(p[1]-cam.y)*s]}
-function applyCam(){const v=view(),s=v.base*cam.z;stage.style.transform=`translate(${v.w/2-cam.x*s}px,${v.h/2-cam.y*s}px) scale(${s})`}
+let camTr="",camStill=0;
+function applyCam(){const v=view(),s=v.base*cam.z,t=`translate(${(v.w/2-cam.x*s).toFixed(2)}px,${(v.h/2-cam.y*s).toFixed(2)}px) scale(${s.toFixed(4)})`,n=performance.now();
+ if(t!==camTr){camTr=t;stage.style.transform=t;camStill=n;if(stage.style.willChange!=="transform")stage.style.willChange="transform"}
+ else if(n-camStill>250&&stage.style.willChange!=="auto")stage.style.willChange="auto"}
 
 // 재생 상태
 let DATES=DAYS.map(x=>x[0]);
