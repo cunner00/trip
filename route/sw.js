@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
     e.respondWith(caches.open(C).then(async c=>{const k=key(r.url);const hit=await c.match(k);if(hit)return hit;
       const res=await fetch(r);if(res.ok)c.put(k,res.clone());return res}));return}
   if(u.origin===location.origin&&r.mode==='navigate'&&/\/route\/(index\.html)?$/.test(u.pathname)){
-    e.respondWith(fetch(r).then(res=>{if(res.ok){const cl=res.clone();caches.open(C).then(c=>c.put(PAGE(),cl))}return res})
+    e.respondWith(fetch(r.url,{cache:'no-store',credentials:'same-origin'}).then(res=>{if(res.ok){const cl=res.clone();caches.open(C).then(c=>c.put(PAGE(),cl))}return res})
       .catch(()=>caches.open(C).then(c=>c.match(PAGE())).then(h=>h||Response.error())));return}
   if(/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.host)){
     e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(r.url);if(hit)return hit;
